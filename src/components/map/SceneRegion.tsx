@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { rang } from "@/components/ui/rang";
 import type { Epingle, RegionContenu, ZoneTracee } from "@/data/types";
 import { Cadre } from "./Cadre";
 import { Camera, pieceCamera, type Glisse } from "./Camera";
+import type { MoteurCamera } from "./moteurCamera";
 import { placerDansCadre } from "./geometrie";
 import { ImageRecadree } from "./ImageRecadree";
 
@@ -59,9 +60,10 @@ type SceneRegionProps = {
   onEpingle: (type: Epingle["type"], slug: string) => void;
   glisse?: Glisse;
   choisi?: string | null;
+  moteurRef?: RefObject<MoteurCamera | null>;
 };
 
-export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse, choisi = null }: SceneRegionProps) {
+export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse, choisi = null, moteurRef }: SceneRegionProps) {
   const carte = contenu.carte;
   const rangs = rangsDeChute(
     contenu.epingles,
@@ -141,6 +143,7 @@ export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse, chois
           assombri={assombri}
           glisse={glisse}
           vol={!glisse}
+          moteurRef={moteurRef}
           choisi={choisi}
           onPoint={(cle) => {
             const e = contenu.epingles.find((x) => `${x.type}-${x.cible}` === cle);

@@ -31,7 +31,7 @@ const LARGEUR_MINI = 200;
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const elastique = (v: number, a: number, b: number) => (v < a ? a - (a - v) * 0.35 : v > b ? b + (v - b) * 0.35 : v);
 
-function interpolerZoom(p0: [number, number, number], p1: [number, number, number]): Interpolation {
+export function interpolerZoom(p0: [number, number, number], p1: [number, number, number]): Interpolation {
   const rho = Math.SQRT2;
   const [ux0, uy0, w0] = p0;
   const [ux1, uy1, w1] = p1;
@@ -473,6 +473,7 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   return {
+    vue: () => ({ x: cx, y: cy, z, vw, vh }),
     zoomer,
     ensemble,
     allerA,

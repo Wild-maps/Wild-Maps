@@ -2,6 +2,20 @@ import type { CarteRegion, Epingle, RegionContenu } from "./types";
 
 const occitanie = "/figma/map/occitanie";
 
+function carte4k(slug: string, region: CarteRegion["region"], fond: string): CarteRegion {
+  const dossier = `/figma/map/${slug}`;
+  return {
+    src: `${dossier}/carte-4k.webp`,
+    apercu: `${dossier}/carte-1920.webp`,
+    mini: `${dossier}/carte-mini.webp`,
+    image: { x: 0, y: 0, w: 3840, h: 2160 },
+    region,
+    fond,
+    ajustement: "contenir",
+    zoom: { max: 1.25, plancher: 3 },
+  };
+}
+
 const cartes4k: Record<string, { carte: CarteRegion; epingles: Record<string, { x: number; y: number }> }> = {
   occitanie: {
     carte: {
@@ -19,6 +33,21 @@ const cartes4k: Record<string, { carte: CarteRegion; epingles: Record<string, { 
       "habitat-milieux-forestiers": { x: 2480, y: 470 },
       "association-endemic-amis": { x: 1530, y: 1060 },
       "association-cepec": { x: 2410, y: 905 },
+    },
+  },
+  paca: {
+    carte: carte4k("paca", { x: 702, y: 174, w: 2434, h: 1872 }, "#25332d"),
+    epingles: {
+      "habitat-milieux-forestiers": { x: 2260, y: 1640 },
+      "association-refuge-des-pattes-abandonnees": { x: 1400, y: 1240 },
+    },
+  },
+  "hauts-de-france": {
+    carte: carte4k("hauts-de-france", { x: 1152, y: 172, w: 1536, h: 1814 }, "#25332d"),
+    epingles: {
+      "association-safe-lille": { x: 2080, y: 520 },
+      "association-takoda": { x: 2330, y: 1480 },
+      "habitat-milieux-ouverts-semi-ouverts": { x: 1640, y: 760 },
     },
   },
 };
@@ -40,17 +69,7 @@ const cartesBientot: Record<string, { fond: string; region: CarteRegion["region"
 function carteBientot(slug: string): CarteRegion | undefined {
   const c = cartesBientot[slug];
   if (!c) return undefined;
-  const dossier = `/figma/map/${slug}`;
-  return {
-    src: `${dossier}/carte-4k.webp`,
-    apercu: `${dossier}/carte-1920.webp`,
-    mini: `${dossier}/carte-mini.webp`,
-    image: { x: 0, y: 0, w: 3840, h: 2160 },
-    region: c.region,
-    fond: c.fond,
-    ajustement: "contenir",
-    zoom: { max: 1.25, plancher: 3 },
-  };
+  return carte4k(slug, c.region, c.fond);
 }
 
 // Une région vide, survolable comme les autres : sa carte, aucun animal, aucune épingle.

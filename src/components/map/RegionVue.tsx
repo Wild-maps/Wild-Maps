@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { carteFranceAdaptee } from "@/data/france";
 import type { Suggestion } from "@/data/regions";
 import type { RegionContenu } from "@/data/types";
 import { Annonce, useAnnonce } from "./Annonce";
@@ -12,13 +13,15 @@ import { FicheAnimal } from "./FicheAnimal";
 import { FicheAssociation } from "./FicheAssociation";
 import { FicheBientot } from "./FicheBientot";
 import { FicheHabitat } from "./FicheHabitat";
+import type { MoteurCamera } from "./moteurCamera";
 import { SceneRegion } from "./SceneRegion";
+import { Voyage } from "./Voyage";
 
 type TypeFiche = "animal" | "habitat" | "association";
 type Ouverte = { type: TypeFiche; slug: string };
 
 const ID_CARROUSEL = "carrousel-animaux";
-const DUREE_GLISSE = 640;
+const APRES_VOYAGE = { classe: "scene-voyage", style: {}, fin: () => {} };
 
 function lireAncre(ancre: string, contenu: RegionContenu): Ouverte | null {
   const m = /^#(animal|habitat|association)-(.+)$/.exec(ancre);
@@ -49,8 +52,9 @@ function mouvementReduit() {
 
 export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const [slug, setSlug] = useState(depart);
-  const [sortante, setSortante] = useState<{ slug: string; sens: number } | null>(null);
-  const [sens, setSens] = useState(0);
+  const [voyage, setVoyage] = useState<{ de: string; vers: string; src: string } | null>(null);
+  const [parVoyage, setParVoyage] = useState(false);
+  const moteur = useRef<MoteurCamera | null>(null);
   const [carrousel, setCarrousel] = useState(false);
   const [fiche, setFiche] = useState<Ouverte | null>(null);
   const { annonce, annoncer } = useAnnonce();
@@ -62,28 +66,38 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const n = contenus.length;
 
   const basculer = useCallback(
-    (cible: string, sensVoulu?: number) => {
+    (cible: string) => {
       const de = courant.current;
-      if (cible === de) return;
-      const a = contenus.findIndex((c) => c.slug === de);
-      const b = contenus.findIndex((c) => c.slug === cible);
-      if (b < 0) return;
-      const sensFinal = sensVoulu ?? ((b - a + n) % n <= n / 2 ? 1 : -1);
+      if (cible === de || !contenus.some((c) => c.slug === cible)) return;
       courant.current = cible;
       setCarrousel(false);
       setFiche(null);
-      setSlug(cible);
-      setSens(sensFinal);
-      setSortante(mouvementReduit() ? null : { slug: de, sens: sensFinal });
+      if (mouvementReduit()) {
+        setVoyage(null);
+        setParVoyage(false);
+        setSlug(cible);
+        return;
+      }
+      setVoyage({ de, vers: cible, src: carteFranceAdaptee().src });
     },
-    [contenus, n],
+    [contenus],
   );
 
-  function aller(cible: string, sensVoulu: number) {
-    if (sortante || cible === courant.current) return;
+  function aller(cible: string) {
+    if (voyage || cible === courant.current) return;
     window.history.pushState(null, "", `/carte/${cible}`);
-    basculer(cible, sensVoulu);
+    basculer(cible);
   }
+
+  // La carte de France sert au voyage entre régions : on la décode dès que la page est calme.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const image = new window.Image();
+      image.src = carteFranceAdaptee().src;
+      image.decode().catch(() => undefined);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     const surRetour = () => {
@@ -97,12 +111,6 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   useEffect(() => {
     document.title = `${contenu.nom} — WildMap`;
   }, [contenu.nom]);
-
-  useEffect(() => {
-    if (!sortante) return;
-    const t = window.setTimeout(() => setSortante(null), DUREE_GLISSE + 200);
-    return () => clearTimeout(t);
-  }, [sortante]);
 
   useEffect(() => {
     const cible = lireAncre(window.location.hash, contenus[Math.max(0, contenus.findIndex((c) => c.slug === courant.current))]);
@@ -126,7 +134,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
     const cibleRegion = m ? contenus.find((c) => c.slug === m[1]) : undefined;
     if (!m || !cibleRegion) return false;
     if (cibleRegion.slug !== courant.current) {
-      if (sortante) return true;
+      if (voyage) return true;
       window.history.pushState(null, "", `/carte/${cibleRegion.slug}`);
       basculer(cibleRegion.slug);
     }
@@ -140,7 +148,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
 
   const ouvreAnimal = (a: RegionContenu["animaux"][number]) => setFiche({ type: "animal", slug: a.slug });
   const decorVisible = !carrousel && !fiche;
-  const enGlisse = sortante !== null;
+  const enVoyage = voyage !== null;
 
   let corps: ReactNode = null;
   let etiquette = "";
@@ -192,37 +200,42 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
       />
       <main className="relative h-dvh overflow-hidden bg-foret-950">
         <h1 className="sr-only">{contenu.nom}</h1>
-        {sortante && (
-          <SceneRegion
-            key={sortante.slug}
-            contenu={contenus.find((c) => c.slug === sortante.slug) ?? contenu}
-            actif={false}
-            assombri={false}
-            onEpingle={() => {}}
-            glisse={{ classe: "scene-sortante", style: { "--sens": sortante.sens } as CSSProperties, fin: () => setSortante(null) }}
-          />
-        )}
         <SceneRegion
           key={contenu.slug}
           contenu={contenu}
-          actif={decorVisible && !enGlisse}
+          actif={decorVisible && !enVoyage}
           assombri={!decorVisible}
           onEpingle={(type, cible) => setFiche({ type, slug: cible })}
           choisi={fiche && fiche.type !== "animal" ? `${fiche.type}-${fiche.slug}` : null}
-          glisse={sens ? { classe: "scene-entrante", style: { "--sens": sens } as CSSProperties, fin: () => setSens(0) } : undefined}
+          glisse={parVoyage ? APRES_VOYAGE : undefined}
+          moteurRef={moteur}
         />
+        {voyage && (
+          <Voyage
+            key={`${voyage.de}>${voyage.vers}`}
+            de={{ slug: voyage.de, carte: contenus.find((c) => c.slug === voyage.de)?.carte }}
+            vers={{ slug: voyage.vers, carte: contenus.find((c) => c.slug === voyage.vers)?.carte }}
+            src={voyage.src}
+            depart={() => moteur.current?.vue() ?? null}
+            onCouvert={() => {
+              setParVoyage(true);
+              setSlug(voyage.vers);
+            }}
+            onFin={() => setVoyage(null)}
+          />
+        )}
         {n > 1 && (
           <ChangerRegion
             precedente={voisine(contenus[(i - 1 + n) % n])}
             suivante={voisine(contenus[(i + 1) % n])}
-            actif={decorVisible}
+            actif={decorVisible && !enVoyage}
             onAller={aller}
           />
         )}
 
         {contenu.bientot && (
           <p
-            className={`pointer-events-none fixed bottom-[clamp(14px,2.1vw,40px)] left-[clamp(14px,2.1vw,40px)] z-20 max-w-[min(420px,calc(100vw-28px))] rounded-[10px] border-[4.5px] border-ecorce bg-sable px-[clamp(14px,1.2vw,24px)] py-[clamp(8px,0.7vw,14px)] font-ui text-[clamp(15px,1.05vw,20px)] tracking-[0.02em] text-ecorce shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none max-md:bottom-[calc(14px+clamp(44px,2.6vw,50px)+12px)] ${decorVisible && !enGlisse ? "" : "opacity-0"}`}
+            className={`pointer-events-none fixed bottom-[clamp(14px,2.1vw,40px)] left-[clamp(14px,2.1vw,40px)] z-20 max-w-[min(420px,calc(100vw-28px))] rounded-[10px] border-[4.5px] border-ecorce bg-sable px-[clamp(14px,1.2vw,24px)] py-[clamp(8px,0.7vw,14px)] font-ui text-[clamp(15px,1.05vw,20px)] tracking-[0.02em] text-ecorce shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none max-md:bottom-[calc(14px+clamp(44px,2.6vw,50px)+12px)] ${decorVisible && !enVoyage ? "" : "opacity-0"}`}
           >
             <span className="font-display text-[1.15em]">Bientôt</span>
             <span className="mx-2" aria-hidden>

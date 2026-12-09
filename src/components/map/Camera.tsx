@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { classesPilule } from "@/components/ui/PillButton";
 import type { CarteRegion } from "@/data/types";
 import { creerMoteur, type MoteurCamera, type PointCamera } from "./moteurCamera";
@@ -25,6 +25,7 @@ type CameraProps = {
   choisi?: string | null;
   onPoint?: (cle: string) => void;
   libelleVisite?: string;
+  moteurRef?: RefObject<MoteurCamera | null>;
   children?: ReactNode;
 };
 
@@ -41,6 +42,7 @@ export function Camera({
   choisi = null,
   onPoint,
   libelleVisite = "Survoler la région",
+  moteurRef,
   children,
 }: CameraProps) {
   const vue = useRef<HTMLDivElement>(null);
@@ -134,6 +136,7 @@ export function Camera({
       },
     );
     moteur.current = m;
+    if (moteurRef) moteurRef.current = m;
 
     return () => {
       vivant = false;
@@ -142,8 +145,9 @@ export function Camera({
       couche.removeEventListener("click", surClic);
       m.detruire();
       moteur.current = null;
+      if (moteurRef?.current === m) moteurRef.current = null;
     };
-  }, [carte, avecVol]);
+  }, [carte, avecVol, moteurRef]);
 
   function basculerVisite() {
     const m = moteur.current;

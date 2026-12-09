@@ -18,7 +18,7 @@ type ChangerRegionProps = {
   precedente: Voisine;
   suivante: Voisine;
   actif: boolean;
-  onAller: (slug: string, sens: number) => void;
+  onAller: (slug: string) => void;
 };
 
 export function ChangerRegion({ precedente, suivante, actif, onAller }: ChangerRegionProps) {
@@ -27,8 +27,8 @@ export function ChangerRegion({ precedente, suivante, actif, onAller }: ChangerR
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable], dialog")) return;
     e.preventDefault();
-    if (e.key === "ArrowLeft") onAller(precedente.slug, -1);
-    else onAller(suivante.slug, 1);
+    if (e.key === "ArrowLeft") onAller(precedente.slug);
+    else onAller(suivante.slug);
   });
 
   useEffect(() => {
@@ -45,10 +45,10 @@ export function ChangerRegion({ precedente, suivante, actif, onAller }: ChangerR
     return () => clearTimeout(idle);
   }, [precedente.image, suivante.image]);
 
-  function clic(e: MouseEvent<HTMLAnchorElement>, v: Voisine, sens: number) {
+  function clic(e: MouseEvent<HTMLAnchorElement>, v: Voisine) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    onAller(v.slug, sens);
+    onAller(v.slug);
   }
 
   const bouton = (cote: string) =>
@@ -63,7 +63,7 @@ export function ChangerRegion({ precedente, suivante, actif, onAller }: ChangerR
         href={`/carte/${precedente.slug}`}
         onPointerEnter={() => precharger(precedente.image)}
         onFocus={() => precharger(precedente.image)}
-        onClick={(e) => clic(e, precedente, -1)}
+        onClick={(e) => clic(e, precedente)}
         aria-label={`Région précédente : ${precedente.nom}`}
         className={bouton("left-[clamp(10px,1.4vw,28px)]")}
       >
@@ -74,7 +74,7 @@ export function ChangerRegion({ precedente, suivante, actif, onAller }: ChangerR
         href={`/carte/${suivante.slug}`}
         onPointerEnter={() => precharger(suivante.image)}
         onFocus={() => precharger(suivante.image)}
-        onClick={(e) => clic(e, suivante, 1)}
+        onClick={(e) => clic(e, suivante)}
         aria-label={`Région suivante : ${suivante.nom}`}
         className={bouton("right-[clamp(10px,1.4vw,28px)]")}
       >

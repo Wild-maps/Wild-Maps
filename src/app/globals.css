@@ -949,32 +949,13 @@ body {
   }
 }
 
-@keyframes scene-entre {
-  from {
-    translate: calc(var(--sens) * 100%) 0;
-  }
-}
-
-@keyframes scene-sort {
-  to {
-    translate: calc(var(--sens) * -100%) 0;
-  }
-}
-
-.scene-sortante {
-  pointer-events: none;
+/* Après le voyage sur la carte de France, la région est déjà en place : pas de fondu d'arrivée. */
+.scene-voyage .camera-arrivee {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene-entrante {
-    animation: scene-entre 640ms var(--ease-deplace) both;
-  }
-
-  .scene-sortante {
-    animation: scene-sort 640ms var(--ease-deplace) forwards;
-  }
-
-  .scene-entrante .camera-arrivee {
-    animation: none;
+  .voyage-entre {
+    animation: fondu 160ms ease-out both;
   }
 }

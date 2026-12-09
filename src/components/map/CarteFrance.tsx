@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { rang } from "@/components/ui/rang";
@@ -8,22 +7,11 @@ import { regionsCarte, type RegionCarte, type Suggestion } from "@/data/regions"
 import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { Camera, pieceCamera } from "./Camera";
-import { placerDansCadre } from "./geometrie";
-import type { CarteRegion } from "@/data/types";
+import { carteFrance, carteFranceAdaptee } from "@/data/france";
 import { effacerEncre } from "@/components/ui/encre";
 
-const FRANCE = "/figma/map/carte-france.webp";
-const carteFrance: CarteRegion = {
-  src: FRANCE,
-  apercu: `/_next/image?url=${encodeURIComponent(FRANCE)}&w=1920&q=75`,
-  mini: `/_next/image?url=${encodeURIComponent(FRANCE)}&w=384&q=75`,
-  image: { x: -19, y: -5, w: 1941, h: 1092 },
-  region: { x: 0, y: 0, w: 1920, h: 1000 },
-  fond: "#0f2823",
-  ajustement: "couvrir",
-  zoom: { max: 2.2, plancher: 2.4 },
-};
 const toutLeCadre = pieceCamera(carteFrance.region);
+const { x: IX, y: IY, w: IW, h: IH } = carteFrance.image;
 
 const ordre = [
   "hauts-de-france", "normandie", "ile-de-france", "grand-est", "bretagne", "pays-de-la-loire",
@@ -43,6 +31,8 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
   const plongee = useRef<Animation | null>(null);
   const { annonce, annoncer } = useAnnonce();
   const [intro, setIntro] = useState(() => !carteDessinee);
+  // L'image 8K sur grand écran, la 4K ailleurs : choisie au premier rendu client, l'aperçu servi est le même.
+  const [carte] = useState(() => (typeof window === "undefined" ? carteFrance : carteFranceAdaptee()));
 
   const active = regions.find((r) => r.slug === survol);
 
@@ -98,26 +88,51 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
         <h1 className="sr-only">Carte de France des régions</h1>
         <div ref={scene} className={`absolute inset-0 ${intro ? "carte-intro" : ""}`}>
           <Camera
-            carte={carteFrance}
+            carte={carte}
             points={[]}
             actif
             assombri={false}
             decor={
               <div className="camera-piece" style={toutLeCadre}>
-            <div aria-hidden className="absolute inset-0 bg-[#151515]/40" />
-
-            {regions.map((r, i) => (
-              <div
-                key={r.slug}
-                aria-hidden
-                style={{ ...placerDansCadre(r.calque), ...rang(i) }}
-                className={`pointer-events-none absolute transition-opacity ease-sortie motion-reduce:transition-none ${
-                  r.slug === survol ? "opacity-100 duration-200" : "opacity-0 duration-300"
-                } ${intro ? "calque-intro" : ""}`}
-              >
-                <Image src={`/figma/map/regions/${r.slug}.webp`} alt="" fill unoptimized fetchPriority={intro ? "auto" : "low"} />
-              </div>
-            ))}
+            <svg aria-hidden viewBox="0 0 1920 1000" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+              <defs>
+                <mask id="france-trou" maskUnits="userSpaceOnUse" x={IX} y={IY} width={IW} height={IH}>
+                  <rect x={IX} y={IY} width={IW} height={IH} fill="#fff" />
+                  {regions.map((r) => (
+                    <path
+                      key={r.slug}
+                      d={r.d}
+                      transform={`translate(${r.x} ${r.y})`}
+                      fill="#000"
+                      className={`transition-opacity ease-sortie motion-reduce:transition-none ${
+                        r.slug === survol ? "opacity-100 duration-200" : "opacity-0 duration-300"
+                      }`}
+                    />
+                  ))}
+                </mask>
+                {intro &&
+                  regions.map((r) => (
+                    <clipPath key={r.slug} id={`france-${r.slug}`}>
+                      <path d={r.d} transform={`translate(${r.x} ${r.y})`} />
+                    </clipPath>
+                  ))}
+              </defs>
+              <rect x={IX} y={IY} width={IW} height={IH} mask="url(#france-trou)" className="fill-[#151515]/40" />
+              {intro &&
+                regions.map((r, i) => (
+                  <g key={r.slug} clipPath={`url(#france-${r.slug})`}>
+                    <image
+                      href={carte.apercu}
+                      x={IX}
+                      y={IY}
+                      width={IW}
+                      height={IH}
+                      style={{ ...rang(i), transformOrigin: `${r.x + r.calque.w / 2}px ${r.y + r.calque.h / 2}px` }}
+                      className="calque-intro opacity-0"
+                    />
+                  </g>
+                ))}
+            </svg>
 
             {intro && (
               <svg aria-hidden viewBox="0 0 1920 1000" className="pointer-events-none absolute inset-0 size-full overflow-visible">
