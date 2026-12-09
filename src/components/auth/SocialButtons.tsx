@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { fournisseurActif } from "@/lib/supabase/fournisseurs";
 import { AuthNotice } from "./AuthCard";
+import { destinationDemandee } from "./destination";
 
 type Fournisseur = "facebook" | "apple" | "google";
 
@@ -29,7 +30,7 @@ export function SocialButtons({ action }: { action: "Se connecter" | "S’inscri
       const { error } = await createClient().auth.signInWithOAuth({
         provider: fournisseur.id,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/carte`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destinationDemandee())}`,
           queryParams: fournisseur.id === "google" ? { prompt: "select_account" } : undefined,
         },
       });

@@ -5,7 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthNotice, Separator, primaryButton, secondaryButton, subtitle } from "./AuthCard";
+import { destinationDemandee } from "./destination";
 import { messageConnexion } from "./messages";
+import { RaisonConnexion } from "./RaisonConnexion";
 import { SocialButtons } from "./SocialButtons";
 import { TextField } from "./TextField";
 import { useAuthForm } from "./useAuthForm";
@@ -31,12 +33,15 @@ export function LoginForm() {
       password: String(valeurs.get("password")),
     });
     if (error) return messageConnexion(error);
-    window.location.href = "/carte";
+    window.location.href = destinationDemandee();
     return "Connexion réussie, redirection en cours…";
   });
 
   return (
     <div className="pb-[clamp(28px,2.083vw,40px)]">
+      <Suspense fallback={null}>
+        <RaisonConnexion />
+      </Suspense>
       <form {...formProps} className="mt-[clamp(16px,1.51vw,29px)]">
         <TextField
           id="email"

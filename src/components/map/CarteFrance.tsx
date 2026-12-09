@@ -9,6 +9,7 @@ import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { Cadre } from "./Cadre";
 import { placerDansCadre } from "./geometrie";
+import { effacerEncre } from "@/components/ui/encre";
 
 const boiteCarte = placerDansCadre({ x: -19, y: -5, w: 1941, h: 1092 });
 const tailles = "(max-aspect-ratio: 1920/1000) 196dvh, 102vw";
@@ -53,14 +54,7 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
 
   useEffect(() => {
     carteDessinee = true;
-    const encre = document.querySelector<HTMLElement>("[data-encre]");
-    if (encre) {
-      const fondu = encre.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease", fill: "forwards" });
-      fondu.finished.then(
-        () => encre.remove(),
-        () => encre.remove(),
-      );
-    }
+    effacerEncre();
     if (!intro) return;
     const minuterie = setTimeout(() => setIntro(false), 2600);
     return () => clearTimeout(minuterie);

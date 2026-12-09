@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PillButton } from "@/components/ui/PillButton";
 import { rang } from "@/components/ui/rang";
 import { AuthCard } from "./AuthCard";
+import { EffacerEncre } from "@/components/ui/EffacerEncre";
 
 type Variant = "connexion" | "inscription";
 
@@ -98,6 +99,7 @@ export function AuthScene({ variant, tagline, title, children }: AuthSceneProps)
 
   return (
     <main className="relative flex-1 overflow-hidden bg-foret-950 px-4 pb-12 pt-6 sm:px-8 lg:min-h-[52.083vw] lg:p-0">
+      <EffacerEncre />
       {behind}
 
       <div className="pointer-events-none absolute bottom-[-11.51vw] left-0 hidden h-[16.302vw] w-[101.771vw] -scale-x-100 lg:block">
