@@ -94,4 +94,6 @@ export type RegionContenu = {
   animaux: Animal[];
   habitats: Habitat[];
   associations: Association[];
+  // Région sans contenu pour l'instant : on peut la survoler, mais pas encore d'animaux ni d'épingles.
+  bientot?: boolean;
 };

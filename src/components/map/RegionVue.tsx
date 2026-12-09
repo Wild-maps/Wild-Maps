@@ -183,11 +183,11 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
         libelleSurvol={`${contenu.nom}, France`}
         onSuggestion={ouvrirDepuisRecherche}
         onBientot={annoncer}
-        patte={{
-          actif: carrousel,
-          onBasculer: () => (carrousel ? fermerCarrousel() : setCarrousel(true)),
-          controle: ID_CARROUSEL,
-        }}
+        patte={
+          contenu.animaux.length > 0
+            ? { actif: carrousel, onBasculer: () => (carrousel ? fermerCarrousel() : setCarrousel(true)), controle: ID_CARROUSEL }
+            : undefined
+        }
         patteRef={patte}
       />
       <main className="relative h-dvh overflow-hidden bg-foret-950">
@@ -218,6 +218,18 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
             actif={decorVisible}
             onAller={aller}
           />
+        )}
+
+        {contenu.bientot && (
+          <p
+            className={`pointer-events-none fixed bottom-[clamp(14px,2.1vw,40px)] left-[clamp(14px,2.1vw,40px)] z-20 max-w-[min(420px,calc(100vw-28px))] rounded-[10px] border-[4.5px] border-ecorce bg-sable px-[clamp(14px,1.2vw,24px)] py-[clamp(8px,0.7vw,14px)] font-ui text-[clamp(15px,1.05vw,20px)] tracking-[0.02em] text-ecorce shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none max-md:bottom-[calc(14px+clamp(44px,2.6vw,50px)+12px)] ${decorVisible && !enGlisse ? "" : "opacity-0"}`}
+          >
+            <span className="font-display text-[1.15em]">Bientôt</span>
+            <span className="mx-2" aria-hidden>
+              ·
+            </span>
+            On prépare les animaux de cette région.
+          </p>
         )}
 
         {carrousel && (

@@ -8,9 +8,11 @@ export async function generateMetadata({ params }: PageProps<"/carte/[region]">)
   const contenu = await getContenu((await params).region);
   return {
     title: `${contenu?.nom ?? "Région"} — WildMap`,
-    description: contenu
-      ? `Les animaux, les habitats et les associations de la région ${contenu.nom}.`
-      : "Les animaux, les habitats et les associations d’une région de France.",
+    description: !contenu
+      ? "Les animaux, les habitats et les associations d’une région de France."
+      : contenu.bientot
+        ? `La carte illustrée de la région ${contenu.nom}. Ses animaux arrivent bientôt.`
+        : `Les animaux, les habitats et les associations de la région ${contenu.nom}.`,
   };
 }
 

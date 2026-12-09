@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
-import { avecCarte } from "@/data/cartes";
-import { construireIndex, contenusRegion, type Suggestion } from "@/data/regions";
+import { avecCarte, regionBientot } from "@/data/cartes";
+import { construireIndex, contenusRegion, regionsCarte, type Suggestion } from "@/data/regions";
 import type { RegionContenu } from "@/data/types";
 import { REGION_SELECT, versContenu, type LigneRegion } from "./contenu-db";
 
@@ -19,6 +19,19 @@ async function depuisSupabase(): Promise<RegionContenu[]> {
   return contenus;
 }
 
+// Ordre des flèches ← → : un tour de la France dans le sens des aiguilles d'une montre, qui finit par le centre.
+const TOUR = [
+  "hauts-de-france", "grand-est", "bourgogne-franche-comte", "auvergne-rhone-alpes", "paca", "corse", "occitanie",
+  "nouvelle-aquitaine", "pays-de-la-loire", "bretagne", "normandie", "centre-val-de-loire", "ile-de-france",
+];
+
+// Les 13 régions dans l'ordre du tour : celles qui ont du contenu, et les autres en version « bientôt ».
+function lesTreizeRegions(contenus: RegionContenu[]): RegionContenu[] {
+  const rang = (slug: string) => (TOUR.includes(slug) ? TOUR.indexOf(slug) : TOUR.length);
+  const vides = regionsCarte.flatMap((r) => (contenus.some((c) => c.slug === r.slug) ? [] : (regionBientot(r.slug, r.nom) ?? [])));
+  return [...contenus, ...vides].sort((a, b) => rang(a.slug) - rang(b.slug));
+}
+
 // Les régions actives (is_active_v1) et tout leur contenu, lus dans Supabase puis mis en cache quelques minutes.
 // Si la base est injoignable, on retombe sur les fichiers src/data/*.ts pour que le site reste utilisable.
 export async function chargerContenus(): Promise<RegionContenu[]> {
@@ -26,10 +39,10 @@ export async function chargerContenus(): Promise<RegionContenu[]> {
   cacheLife("minutes");
   cacheTag("regions");
   try {
-    return (await depuisSupabase()).map(avecCarte);
+    return lesTreizeRegions((await depuisSupabase()).map(avecCarte));
   } catch (erreur) {
     console.error("[wildmap] Supabase indisponible, contenu local utilisé :", erreur);
-    return Object.values(contenusRegion).map(avecCarte);
+    return lesTreizeRegions(Object.values(contenusRegion).map(avecCarte));
   }
 }
 
