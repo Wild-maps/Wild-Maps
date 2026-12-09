@@ -452,7 +452,8 @@ export function creerMoteur(el: Elements, o: Options) {
     };
     const action = actions[e.key];
     if (!action) return;
-    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && z <= zFit * 1.02 && !vol) return;
+    // Vue d'ensemble : les flèches du clavier changent de région (voisine de ce côté), elles ne déplacent pas la carte.
+    if (e.key.startsWith("Arrow") && z <= zFit * 1.02 && !vol) return;
     e.preventDefault();
     interaction();
     vol = null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { posesFrance } from "@/data/france";
 import { regionsCarte } from "@/data/regions";
 import type { CarteRegion } from "@/data/types";
@@ -43,17 +43,20 @@ type VoyageProps = {
   onCouvert: () => void;
   pret: () => Promise<unknown>;
   onFin: () => void;
+  // Vue montrée à l'instant (repère de la carte de France) : un retour à la France en plein voyage repart de là.
+  vueRef?: RefObject<Point | null>;
 };
 
 // Entre deux régions : on recule sur la carte de France, on la traverse, on se pose sur la suivante.
 // La région d'arrivée est montée sous le voyage dès le départ ; on ne la dévoile qu'une fois son image décodée.
-export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin }: VoyageProps) {
+export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin, vueRef }: VoyageProps) {
   const monde = useRef<HTMLDivElement>(null);
   const voile = useRef<SVGSVGElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const [etat, setEtat] = useState<"prepare" | "entre" | "vole" | "sort">("prepare");
   const cible = regionsCarte.find((r) => r.slug === vers.slug);
   const rappels = useRef({ depart, onCouvert, pret, onFin });
+  const vueCourante = useRef(vueRef);
   // Le trajet est figé au montage (le composant est remonté pour chaque voyage) : un re-rendu ne le relance pas.
   const [trajet] = useState({ de, vers });
 
@@ -76,7 +79,9 @@ export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin }: Voyage
     const b = vueArrivee(trajet.vers, vw, vh);
     // Le voile et le contour vivent à la taille de l'écran (on déplace leur viewBox) : agrandi avec la carte,
     // le masque SVG ferait des dizaines de milliers de pixels et Safari tomberait à 10 images par seconde.
+    const sortie = vueCourante.current;
     const poser = (x: number, y: number, z: number) => {
+      if (sortie) sortie.current = { x, y, z };
       el.style.transform = `translate3d(${vw / 2 - x * z}px, ${vh / 2 - y * z}px, 0) scale(${z})`;
       voile.current?.setAttribute("viewBox", `${x - vw / 2 / z} ${y - vh / 2 / z} ${vw / z} ${vh / z}`);
     };
@@ -122,6 +127,7 @@ export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin }: Voyage
       vivant = false;
       cancelAnimationFrame(boucle);
       minuteries.forEach(clearTimeout);
+      if (sortie) sortie.current = null;
     };
   }, [trajet]);
 

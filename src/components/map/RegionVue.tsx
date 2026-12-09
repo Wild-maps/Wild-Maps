@@ -1,9 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { carteFranceAdaptee } from "@/data/france";
 import type { Suggestion } from "@/data/regions";
 import type { RegionContenu } from "@/data/types";
+import { voisinesParCote, type Cote } from "@/data/voisinage";
 import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { ChangerRegion, type Voisine } from "./ChangerRegion";
@@ -62,6 +64,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const [parVoyage, setParVoyage] = useState(arrivee !== null);
   const dejaAffichee = useRef(false);
   const moteur = useRef<MoteurCamera | null>(null);
+  const vueVoyage = useRef<{ x: number; y: number; z: number } | null>(null);
   const enVol = useRef(false);
   const ficheApres = useRef<Ouverte | null>(null);
   const [carrousel, setCarrousel] = useState(false);
@@ -69,10 +72,11 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const { annonce, annoncer } = useAnnonce();
   const patte = useRef<HTMLButtonElement>(null);
   const courant = useRef(depart);
+  const adresse = usePathname();
+  const chemin = useRef(adresse);
 
   const i = Math.max(0, contenus.findIndex((c) => c.slug === slug));
   const contenu = contenus[i];
-  const n = contenus.length;
 
   const basculer = useCallback(
     (cible: string) => {
@@ -112,8 +116,17 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
     return () => clearTimeout(t);
   }, []);
 
-  // Les cartes des deux régions voisines (flèches) sont décodées d'avance : sinon Firefox les décode en plein vol.
-  const voisines = [contenus[(i - 1 + n) % n]?.carte?.src, contenus[(i + 1) % n]?.carte?.src].join(" ");
+  // Les flèches mènent aux régions qui touchent celle-ci, chacune du côté où elle se trouve sur la carte de France.
+  const parCote = voisinesParCote(contenu.slug, contenus.map((c) => c.slug));
+  const voisinesCotes: Partial<Record<Cote, Voisine>> = {};
+  for (const [cote, s] of Object.entries(parCote) as [Cote, string][]) {
+    const c = contenus.find((x) => x.slug === s);
+    if (c) voisinesCotes[cote] = voisine(c);
+  }
+  // Leurs cartes sont décodées d'avance : sinon Firefox les décode en plein vol.
+  const voisines = Object.values(parCote)
+    .map((s) => contenus.find((c) => c.slug === s)?.carte?.src)
+    .join(" ");
   useEffect(() => {
     if (voyage) return;
     const t = window.setTimeout(() => {
@@ -127,14 +140,29 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   }, [voisines, voyage]);
 
   useLayoutEffect(() => {
+    chemin.current = adresse;
+  }, [adresse]);
+
+  useLayoutEffect(() => {
     if (dejaAffichee.current) {
-      // Réaffichage : caméra neuve, posée sans fondu depuis le noir, sur l'image de la France si on en vient.
+      // Réaffichage : Next rend la page telle qu'on l'a quittée, parfois sur une autre région (flèches) ou en plein voyage.
+      // On repart de l'adresse affichée, sans voyage, caméra neuve posée sur l'image de la France si on en vient.
+      const ici = slugDepuis(chemin.current);
+      if (contenus.some((c) => c.slug === ici)) courant.current = ici;
+      enVol.current = false;
+      ficheApres.current = null;
+      setVoyage(null);
+      setSlug(courant.current);
+      setCarrousel(false);
+      setFiche(null);
       const p = lirePassage("region", courant.current);
       setEntree((e) => ({ n: e.n + 1, arrivee: p }));
       setAtterrit(p !== null);
       setParVoyage(true);
     }
     dejaAffichee.current = true;
+    // Ne tourne qu'au montage et à chaque réaffichage de la page, pas quand la liste change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function finVoyage() {
@@ -203,9 +231,10 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const enVoyage = voyage !== null || atterrit;
 
   // Retour à la France : elle repartira de la vue actuelle de la région, puis reculera.
+  // En plein voyage, la caméra de la région ne correspond pas à l'image : on repart de la vue du voyage.
   function versLaFrance() {
     const v = moteur.current?.vue();
-    const vue = v && versFrance(courant.current, v);
+    const vue = enVol.current ? vueVoyage.current : v && versFrance(courant.current, v);
     if (vue) poserPassage({ vers: "france", slug: courant.current, vue, src: carteFranceAdaptee().src });
   }
 
@@ -295,20 +324,14 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
             }}
             pret={() => document.querySelector<HTMLImageElement>("main .camera-monde img")?.decode() ?? Promise.resolve()}
             onFin={finVoyage}
+            vueRef={vueVoyage}
           />
         )}
-        {n > 1 && (
-          <ChangerRegion
-            precedente={voisine(contenus[(i - 1 + n) % n])}
-            suivante={voisine(contenus[(i + 1) % n])}
-            actif={decorVisible && !enVoyage}
-            onAller={aller}
-          />
-        )}
+        <ChangerRegion voisines={voisinesCotes} actif={decorVisible && !enVoyage} onAller={aller} />
 
         {contenu.bientot && (
           <p
-            className={`pointer-events-none fixed bottom-[clamp(14px,2.1vw,40px)] left-[clamp(14px,2.1vw,40px)] z-20 max-w-[min(420px,calc(100vw-28px))] rounded-[10px] border-[4.5px] border-ecorce bg-sable px-[clamp(14px,1.2vw,24px)] py-[clamp(8px,0.7vw,14px)] font-ui text-[clamp(15px,1.05vw,20px)] tracking-[0.02em] text-ecorce shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none max-md:bottom-[calc(14px+clamp(44px,2.6vw,50px)+12px)] ${decorVisible && !enVoyage ? "" : "opacity-0"}`}
+            className={`pointer-events-none fixed bottom-[clamp(14px,2.1vw,40px)] left-[clamp(14px,2.1vw,40px)] z-20 max-w-[min(420px,calc(100vw-28px))] rounded-[10px] border-[4.5px] border-ecorce bg-sable px-[clamp(14px,1.2vw,24px)] py-[clamp(8px,0.7vw,14px)] font-ui text-[clamp(15px,1.05vw,20px)] tracking-[0.02em] text-ecorce shadow-[2px_4px_4px_0px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none ${voisinesCotes.bas ? "max-md:bottom-[calc(14px+44px*2+26px)]" : "max-md:bottom-[calc(14px+clamp(44px,2.6vw,50px)+12px)]"} ${decorVisible && !enVoyage ? "" : "opacity-0"}`}
           >
             <span className="font-display text-[1.15em]">Bientôt</span>
             <span className="mx-2" aria-hidden>
