@@ -6,7 +6,7 @@ const paca = "/figma/map/paca";
 export const occitanie: RegionContenu = {
   slug: "occitanie",
   nom: "Occitanie",
-  paysage: { src: `${dossier}/paysage.png`, width: 1738, height: 905, boite: { x: 0, y: -7, w: 1933, h: 1007 } },
+  paysage: { src: `${dossier}/paysage.webp`, width: 1738, height: 905, boite: { x: 0, y: -7, w: 1933, h: 1007 } },
   zones: [
     { boite: { x: 1194.85, y: 85.39, w: 726.631, h: 498.426 }, d: "M348.631 13.6306C245.255 48.7429 168.231 106.931 128.631 186.131C102.231 219.331 36.1018 221.122 13.631 272.631C-27.5527 367.033 43.1309 487.131 186.131 472.131C216.964 464.464 261.631 474.131 303.131 487.131C360.983 505.253 550.631 498.631 620.131 451.631C648.139 432.69 678.131 404.631 724.631 338.631V38.1306C718.631 21.7973 689.331 -5.96938 620.131 13.6306C550.931 33.2306 449.025 -20.4688 348.631 13.6306Z" },
     { boite: { x: -2, y: 563.11, w: 290.028, h: 331.252 }, d: "M2 132.404L133.5 3.90391C135.167 1.90391 140.9 0.00418448 144.5 6.40418C148.1 12.8042 241.333 159.238 287.5 232.404C288.667 235.071 288.2 241.404 283 241.404H194.5L212 262.904L144.5 328.404C108.833 290.571 34.6262 214.978 28 208.904C22 203.404 20 205.404 17 208.404L2 225.404V132.404Z" },
@@ -22,7 +22,7 @@ export const occitanie: RegionContenu = {
       slug: "aigle-royal",
       nom: "Aigle Royal",
       vignette: {
-        src: `${dossier}/aigle-royal.png`,
+        src: `${dossier}/aigle-royal.webp`,
         width: 1536,
         height: 1024,
         boite: { x: -15, y: -31, w: 283, h: 301 },
@@ -34,7 +34,7 @@ export const occitanie: RegionContenu = {
       slug: "flamant-rose",
       nom: "Flamant rose",
       vignette: {
-        src: `${dossier}/flamant-rose.png`,
+        src: `${dossier}/flamant-rose.webp`,
         width: 683,
         height: 1024,
         boite: { x: 23, y: -57, w: 245, h: 327 },
@@ -45,7 +45,7 @@ export const occitanie: RegionContenu = {
       slug: "ours-brun",
       nom: "Ours Brun",
       vignette: {
-        src: `${dossier}/ours-brun.png`,
+        src: `${dossier}/ours-brun.webp`,
         width: 1536,
         height: 1024,
         boite: { x: -13, y: -48, w: 281, h: 318 },
@@ -56,7 +56,7 @@ export const occitanie: RegionContenu = {
         statut: "Préocupation mineure",
         couleurStatut: "#d98107",
         portrait: {
-          src: `${dossier}/ours-brun-fiche.png`,
+          src: `${dossier}/ours-brun-fiche.webp`,
           width: 600,
           height: 600,
           boite: { x: 0, y: 148, w: 470.9, h: 684.4 },
@@ -105,7 +105,7 @@ export const occitanie: RegionContenu = {
       slug: "vautour-fauve",
       nom: "Vautour fauve",
       vignette: {
-        src: `${dossier}/vautour-fauve.png`,
+        src: `${dossier}/vautour-fauve.webp`,
         width: 1024,
         height: 683,
         boite: { x: -58, y: -45, w: 326, h: 315 },
@@ -116,7 +116,7 @@ export const occitanie: RegionContenu = {
       slug: "taureau-de-camargue",
       nom: "Taureau de Camargue",
       vignette: {
-        src: `${dossier}/taureau-de-camargue.png`,
+        src: `${dossier}/taureau-de-camargue.webp`,
         width: 1402,
         height: 1122,
         boite: { x: 3, y: -45, w: 252, h: 315 },
@@ -130,7 +130,7 @@ export const occitanie: RegionContenu = {
       titre: "Milieux Forestiers",
       sousTitre: "Occitanie",
       photo: {
-        src: `${dossier}/milieux-forestiers.png`,
+        src: `${dossier}/milieux-forestiers.webp`,
         width: 1018,
         height: 1362,
         boite: { x: 0, y: 147, w: 418, h: 686 },
@@ -152,7 +152,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la chouette",
             image: {
-              src: `${paca}/chouette.png`,
+              src: `${paca}/chouette.webp`,
               width: 600,
               height: 872,
               recadrage: { left: -17.37, top: -17.26, width: 134.74, height: 196.44 },
@@ -161,7 +161,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le sanglier",
             image: {
-              src: `${paca}/sanglier.png`,
+              src: `${paca}/sanglier.webp`,
               width: 735,
               height: 1104,
               recadrage: { left: -0.14, top: -35.06, width: 110.31, height: 166.23 },
@@ -170,7 +170,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la grenouille",
             image: {
-              src: `${dossier}/grenouille.png`,
+              src: `${dossier}/grenouille.webp`,
               width: 735,
               height: 445,
               recadrage: { left: -32.74, top: 13.53, width: 142.45, height: 86.24 },
@@ -197,7 +197,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le chêne vert",
             image: {
-              src: `${paca}/chene-vert.png`,
+              src: `${paca}/chene-vert.webp`,
               width: 750,
               height: 720,
               recadrage: { left: -5.56, top: 3.03, width: 114.03, height: 108.34 },
@@ -206,7 +206,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le pin d’Alep",
             image: {
-              src: `${paca}/pin-d-alep.png`,
+              src: `${paca}/pin-d-alep.webp`,
               width: 1200,
               height: 1200,
               recadrage: { left: 0, top: 0, width: 113.64, height: 113.22 },
@@ -221,7 +221,7 @@ export const occitanie: RegionContenu = {
       titre: "Milieux Montagneux",
       sousTitre: "Occitanie",
       photo: {
-        src: `${dossier}/milieux-montagneux.png`,
+        src: `${dossier}/milieux-montagneux.webp`,
         width: 577,
         height: 1024,
         boite: { x: 0, y: 90, w: 418, h: 743 },
@@ -242,7 +242,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "l’isard",
             image: {
-              src: `${dossier}/isard.png`,
+              src: `${dossier}/isard.webp`,
               width: 682,
               height: 1024,
               recadrage: { left: 0, top: -18.26, width: 100, height: 151.06 },
@@ -250,11 +250,11 @@ export const occitanie: RegionContenu = {
           },
           {
             nom: "la marmotte",
-            image: { src: `${dossier}/marmotte.png`, width: 800, height: 800, recadrage: { left: 0, top: 0, width: 100, height: 100 } },
+            image: { src: `${dossier}/marmotte.webp`, width: 800, height: 800, recadrage: { left: 0, top: 0, width: 100, height: 100 } },
           },
           {
             nom: "l’hermine",
-            image: { src: `${dossier}/hermine.png`, width: 714, height: 1024, recadrage: { left: 0, top: 0, width: 100, height: 100 } },
+            image: { src: `${dossier}/hermine.webp`, width: 714, height: 1024, recadrage: { left: 0, top: 0, width: 100, height: 100 } },
           },
         ],
       },
@@ -280,7 +280,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le sapin vert",
             image: {
-              src: `${dossier}/sapin-vert.png`,
+              src: `${dossier}/sapin-vert.webp`,
               width: 1200,
               height: 1200,
               recadrage: { left: -8.53, top: -1.52, width: 114.92, height: 114.92 },
@@ -289,7 +289,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la gentiane",
             image: {
-              src: `${dossier}/gentiane.png`,
+              src: `${dossier}/gentiane.webp`,
               width: 736,
               height: 1308,
               recadrage: { left: -0.15, top: -6.96, width: 100.31, height: 178.26 },
@@ -308,7 +308,7 @@ export const occitanie: RegionContenu = {
       sousTitre: "Association",
       logo: { src: `${dossier}/endemic-amis-logo.png`, width: 225, height: 225, boite: { x: 71, y: 222, w: 277, h: 277 } },
       photo: {
-        src: `${dossier}/endemic-amis-photo.png`,
+        src: `${dossier}/endemic-amis-photo.webp`,
         width: 1344,
         height: 768,
         boite: { x: 0, y: 615, w: 418, h: 219 },
@@ -334,7 +334,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le rouge-gorge",
             image: {
-              src: `${dossier}/rouge-gorge.png`,
+              src: `${dossier}/rouge-gorge.webp`,
               width: 416,
               height: 591,
               recadrage: { left: 15.12, top: -6.26, width: 85.19, height: 121.03 },
@@ -343,7 +343,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "le hérisson",
             image: {
-              src: `${dossier}/herisson.png`,
+              src: `${dossier}/herisson.webp`,
               width: 652,
               height: 360,
               recadrage: { left: -51.63, top: -19.39, width: 243.71, height: 134.56 },
@@ -352,7 +352,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la Fouine",
             image: {
-              src: `${dossier}/fouine.png`,
+              src: `${dossier}/fouine.webp`,
               width: 736,
               height: 736,
               recadrage: { left: -33.22, top: 0.37, width: 125.28, height: 125.28 },
@@ -371,7 +371,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "Delphine Valero, Directrice",
             image: {
-              src: `${dossier}/delphine-valero.png`,
+              src: `${dossier}/delphine-valero.webp`,
               width: 885,
               height: 500,
               recadrage: { left: -38.44, top: -44.79, width: 339.78, height: 191.96 },
@@ -391,9 +391,9 @@ export const occitanie: RegionContenu = {
       nom: "Cepec",
       titre: "Cepec",
       sousTitre: "Association",
-      logo: { src: `${dossier}/cepec-logo.png`, width: 411, height: 305, boite: { x: 33, y: 221, w: 352, h: 261 } },
+      logo: { src: `${dossier}/cepec-logo.webp`, width: 411, height: 305, boite: { x: 33, y: 221, w: 352, h: 261 } },
       photo: {
-        src: `${dossier}/cepec-photo.png`,
+        src: `${dossier}/cepec-photo.webp`,
         width: 1344,
         height: 768,
         boite: { x: 0, y: 615, w: 418, h: 219 },
@@ -417,7 +417,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la tortue d’Hermann",
             image: {
-              src: `${dossier}/tortue-d-hermann.png`,
+              src: `${dossier}/tortue-d-hermann.webp`,
               width: 800,
               height: 800,
               recadrage: { left: -42.3, top: -42.66, width: 187.29, height: 187.29 },
@@ -426,7 +426,7 @@ export const occitanie: RegionContenu = {
           {
             nom: "la tortue Marginata",
             image: {
-              src: `${dossier}/tortue-marginata.png`,
+              src: `${dossier}/tortue-marginata.webp`,
               width: 900,
               height: 600,
               recadrage: { left: -31.52, top: -8.34, width: 162.53, height: 108.36 },

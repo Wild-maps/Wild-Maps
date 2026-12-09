@@ -91,7 +91,7 @@ export function Ouverture() {
       </div>
       <div className="absolute inset-x-0 top-0 flex h-[clamp(64px,5.36vw,103px)] items-center pl-[clamp(12px,1.1vw,21px)]">
         <span className="ouverture-marque flex items-center gap-[clamp(8px,1vw,19px)]">
-          <Image src="/figma/ui/logo-wildmap.png" alt="" width={88} height={79} priority className="ouverture-logo h-auto w-[clamp(48px,4.58vw,88px)]" />
+          <Image src="/figma/ui/logo-wildmap.webp" alt="" width={88} height={79} priority className="ouverture-logo h-auto w-[clamp(48px,4.58vw,88px)]" />
           <span className="block overflow-clip">
             <span className="ouverture-mot relative block font-display text-[clamp(26px,1.98vw,38px)] tracking-[0.02em] text-creme">
               Wild Map

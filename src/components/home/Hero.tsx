@@ -90,7 +90,7 @@ export function Hero() {
         className="entree-animal pointer-events-none absolute left-[31.77%] top-[46.92%] hidden h-[45.42%] w-[25.68%] overflow-hidden xl:block"
       >
         <Image
-          src="/figma/home/hero-singe-gauche.png"
+          src="/figma/home/hero-singe-gauche.webp"
           alt=""
           width={1149}
           height={1369}
@@ -103,7 +103,7 @@ export function Hero() {
         style={rang(2)}
         className="entree-animal pointer-events-none relative mx-auto mt-10 aspect-[561/716] w-2/3 max-w-sm overflow-hidden xl:absolute xl:left-[51.82%] xl:top-[21.31%] xl:mt-0 xl:h-[66.92%] xl:w-[29.22%] xl:max-w-none">
         <Image
-          src="/figma/home/hero-singe-centre.png"
+          src="/figma/home/hero-singe-centre.webp"
           alt="Singe-écureuil assis"
           width={1174}
           height={1340}
@@ -118,7 +118,7 @@ export function Hero() {
         className="entree-animal pointer-events-none absolute left-[73.18%] top-[42.24%] hidden h-[45.05%] w-[37.66%] xl:block"
       >
         <Image
-          src="/figma/home/hero-singe-droite.png"
+          src="/figma/home/hero-singe-droite.webp"
           alt=""
           fill
           sizes="38vw"

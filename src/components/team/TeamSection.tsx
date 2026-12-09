@@ -22,7 +22,7 @@ export function TeamSection() {
       <div style={rang(3)} className="entree-animal pointer-events-none absolute bottom-[-11.031vw] left-[2.314vw] hidden h-[48.02vw] w-[49.586vw] items-center justify-center lg:flex">
         <div className="relative h-[86.828%] w-[87.888%] shrink-0 rotate-[9.03deg] overflow-hidden">
           <Image
-            src="/figma/team/serpent.png"
+            src="/figma/team/serpent.webp"
             alt=""
             width={1023}
             height={1537}
@@ -34,7 +34,7 @@ export function TeamSection() {
       <div style={rang(5)} className="entree-animal pointer-events-none absolute bottom-[-18.463vw] left-[-30.262vw] hidden h-[54.794vw] w-[55.423vw] items-center justify-center lg:flex">
         <div className="relative h-[71.825%] w-[74.22%] shrink-0 rotate-[-30.52deg] overflow-hidden">
           <Image
-            src="/figma/team/serpent.png"
+            src="/figma/team/serpent.webp"
             alt=""
             width={1023}
             height={1537}

@@ -3,9 +3,9 @@ import { Fragment } from "react";
 import { rang } from "@/components/ui/rang";
 
 const logos = [
-  { src: "/figma/home/ensemble/logo-museum.png", alt: "Muséum national d’Histoire naturelle", width: 1000, height: 1124 },
-  { src: "/figma/home/ensemble/logo-ofb.png", alt: "Office français de la biodiversité", width: 2048, height: 2048 },
-  { src: "/figma/home/ensemble/logo-inpn.png", alt: "Inventaire national du patrimoine naturel", width: 525, height: 525 },
+  { src: "/figma/home/ensemble/logo-museum.webp", alt: "Muséum national d’Histoire naturelle", width: 1000, height: 1124 },
+  { src: "/figma/home/ensemble/logo-ofb.webp", alt: "Office français de la biodiversité", width: 2048, height: 2048 },
+  { src: "/figma/home/ensemble/logo-inpn.webp", alt: "Inventaire national du patrimoine naturel", width: 525, height: 525 },
 ];
 
 function Lignes({ lignes }: { lignes: string[] }) {
@@ -45,7 +45,7 @@ export function Ensemble() {
       <div className="scene pointer-events-none relative hidden lg:block lg:aspect-[1920/525.5]">
         <div className="surgit-gauche suit-scene absolute left-[-2.8125%] top-0 h-[92.864%] w-[24.635%] overflow-hidden">
           <Image
-            src="/figma/home/ensemble/anguille-bleue.png"
+            src="/figma/home/ensemble/anguille-bleue.webp"
             alt=""
             width={1023}
             height={1537}
@@ -63,7 +63,7 @@ export function Ensemble() {
         />
         <div className="surgit-droite suit-scene absolute left-[74.635%] top-[8.373%] h-[93.245%] w-[27.708%] overflow-hidden">
           <Image
-            src="/figma/home/ensemble/anguille-tachetee.png"
+            src="/figma/home/ensemble/anguille-tachetee.webp"
             alt=""
             width={1023}
             height={1537}

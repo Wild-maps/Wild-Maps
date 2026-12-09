@@ -5,7 +5,7 @@ const dossier = "/figma/map/hauts-de-france";
 export const hautsDeFrance: RegionContenu = {
   slug: "hauts-de-france",
   nom: "Hauts-de-France",
-  paysage: { src: `${dossier}/paysage.png`, width: 1739, height: 904, boite: { x: -64, y: 0, w: 1984, h: 1031 } },
+  paysage: { src: `${dossier}/paysage.webp`, width: 1739, height: 904, boite: { x: -64, y: 0, w: 1984, h: 1031 } },
   zones: [{ boite: { x: 469.785, y: 152, w: 733.45, h: 383.563 }, d: "M731.214 223.032C730.214 244.532 711.716 296.468 691.215 306.5C670.714 316.532 482.315 370.826 466.715 340C451.115 309.174 393.215 327.156 366.215 340C341.382 357 293.215 385.7 299.215 364.5C305.215 343.3 291.048 345.667 283.215 349.5C271.048 364.167 244.315 390.506 234.715 378.532C225.115 366.558 189.382 373.543 172.715 378.532C29.2141 360 -40.3669 142.47 29.2142 66.5325C133.214 -46.9677 358.646 21.4841 429.714 32.5318C741.714 81.0322 732.214 201.531 731.214 223.032Z", remplissage: 0.55 }],
   epingles: [
     { type: "association", cible: "safe-lille", x: 225, y: 769 },
@@ -17,7 +17,7 @@ export const hautsDeFrance: RegionContenu = {
       slug: "phoque-gris",
       nom: "Phoque gris",
       vignette: {
-        src: `${dossier}/phoque-gris.png`,
+        src: `${dossier}/phoque-gris.webp`,
         width: 1024,
         height: 683,
         boite: { x: 49, y: -25, w: 220, h: 295 },
@@ -28,7 +28,7 @@ export const hautsDeFrance: RegionContenu = {
       slug: "lievre-d-europe",
       nom: "Lièvre d’europe",
       vignette: {
-        src: `${dossier}/lievre-d-europe.png`,
+        src: `${dossier}/lievre-d-europe.webp`,
         width: 1024,
         height: 683,
         boite: { x: 5, y: -28, w: 245, h: 298 },
@@ -38,7 +38,7 @@ export const hautsDeFrance: RegionContenu = {
       slug: "renard-roux",
       nom: "Renard Roux",
       vignette: {
-        src: "/figma/map/paca/renard-roux.png",
+        src: "/figma/map/paca/renard-roux.webp",
         width: 736,
         height: 1104,
         boite: { x: 32, y: -43, w: 216, h: 313 },
@@ -49,7 +49,7 @@ export const hautsDeFrance: RegionContenu = {
         statut: "Préocupation mineure",
         couleurStatut: "#d98107",
         portrait: {
-          src: `${dossier}/renard-roux-fiche.png`,
+          src: `${dossier}/renard-roux-fiche.webp`,
           width: 736,
           height: 1104,
           boite: { x: 5, y: 157, w: 441, h: 676 },
@@ -108,7 +108,7 @@ export const hautsDeFrance: RegionContenu = {
       slug: "chevreuil",
       nom: "Chevreuil",
       vignette: {
-        src: `${dossier}/chevreuil.png`,
+        src: `${dossier}/chevreuil.webp`,
         width: 1024,
         height: 683,
         boite: { x: 0, y: -73, w: 256, h: 343 },
@@ -119,7 +119,7 @@ export const hautsDeFrance: RegionContenu = {
       slug: "blaireau",
       nom: "Blaireau",
       vignette: {
-        src: `${dossier}/blaireau.png`,
+        src: `${dossier}/blaireau.webp`,
         width: 1536,
         height: 1024,
         boite: { x: 0, y: -39, w: 235, h: 309 },
@@ -134,7 +134,7 @@ export const hautsDeFrance: RegionContenu = {
       sousTitre: "Hauts de France",
       condense: { biome: true, flore: true },
       photo: {
-        src: `${dossier}/milieux-ouverts.png`,
+        src: `${dossier}/milieux-ouverts.webp`,
         width: 750,
         height: 375,
         boite: { x: 0, y: 147, w: 418, h: 686 },
@@ -161,7 +161,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le vanneau huppé",
             image: {
-              src: `${dossier}/vanneau-huppe.png`,
+              src: `${dossier}/vanneau-huppe.webp`,
               width: 1200,
               height: 900,
               recadrage: { left: -30.05, top: 0, width: 161.6, height: 121.2 },
@@ -170,7 +170,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le lièvre d’Europe",
             image: {
-              src: `${dossier}/lievre-d-europe-pastille.png`,
+              src: `${dossier}/lievre-d-europe-pastille.webp`,
               width: 771,
               height: 525,
               recadrage: { left: -57.74, top: -9.51, width: 189.54, height: 129.07 },
@@ -179,7 +179,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "la perdrix grise",
             image: {
-              src: `${dossier}/perdrix-grise.png`,
+              src: `${dossier}/perdrix-grise.webp`,
               width: 1170,
               height: 600,
               recadrage: { left: -32.98, top: 12.51, width: 194.8, height: 99.91 },
@@ -213,7 +213,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "l’orchidée pyramidale",
             image: {
-              src: `${dossier}/orchidee-pyramidale.png`,
+              src: `${dossier}/orchidee-pyramidale.webp`,
               width: 400,
               height: 600,
               recadrage: { left: 17.23, top: 3.34, width: 66.67, height: 100 },
@@ -222,7 +222,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "l’aubépine",
             image: {
-              src: `${dossier}/aubepine.png`,
+              src: `${dossier}/aubepine.webp`,
               width: 1470,
               height: 785,
               recadrage: { left: -18.71, top: 0, width: 149.51, height: 99.63 },
@@ -239,14 +239,14 @@ export const hautsDeFrance: RegionContenu = {
       titre: "SAFE Lille",
       sousTitre: "Association",
       logo: {
-        src: `${dossier}/safe-lille-logo.png`,
+        src: `${dossier}/safe-lille-logo.webp`,
         width: 1333,
         height: 1180,
         boite: { x: 40, y: 222, w: 324, h: 275 },
         recadrage: { left: 0, top: -0.15, width: 100, height: 104.3 },
       },
       photo: {
-        src: `${dossier}/safe-lille-photo.png`,
+        src: `${dossier}/safe-lille-photo.webp`,
         width: 1344,
         height: 768,
         boite: { x: 0, y: 615, w: 418, h: 219 },
@@ -268,7 +268,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le passereau",
             image: {
-              src: `${dossier}/passereau.png`,
+              src: `${dossier}/passereau.webp`,
               width: 1200,
               height: 600,
               recadrage: { left: -55, top: -5.42, width: 215.42, height: 107.92 },
@@ -277,7 +277,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le lérot",
             image: {
-              src: `${dossier}/lerot.png`,
+              src: `${dossier}/lerot.webp`,
               width: 456,
               height: 263,
               recadrage: { left: -7.74, top: 13.94, width: 119.71, height: 69.05 },
@@ -286,7 +286,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "la fouine",
             image: {
-              src: `${dossier}/fouine.png`,
+              src: `${dossier}/fouine.webp`,
               width: 736,
               height: 736,
               recadrage: { left: -33.22, top: 0.37, width: 125.28, height: 125.28 },
@@ -313,7 +313,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "Joëlle Gerin, présidente et dirigeante de l’association",
             image: {
-              src: `${dossier}/joelle-gerin.png`,
+              src: `${dossier}/joelle-gerin.webp`,
               width: 800,
               height: 550,
               recadrage: { left: -196.07, top: 2.31, width: 303.13, height: 208.4 },
@@ -334,14 +334,14 @@ export const hautsDeFrance: RegionContenu = {
       titre: "Takoda",
       sousTitre: "Association",
       logo: {
-        src: `${dossier}/takoda-logo.png`,
+        src: `${dossier}/takoda-logo.webp`,
         width: 846,
         height: 536,
         boite: { x: 14, y: 243, w: 390, h: 232.95 },
         recadrage: { left: -7.97, top: -9.94, width: 116.03, height: 123.08 },
       },
       photo: {
-        src: `${dossier}/takoda-photo.png`,
+        src: `${dossier}/takoda-photo.webp`,
         width: 1248,
         height: 713,
         boite: { x: 0, y: 615, w: 418, h: 219 },
@@ -369,7 +369,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le blaireau",
             image: {
-              src: `${dossier}/blaireau-pastille.png`,
+              src: `${dossier}/blaireau-pastille.webp`,
               width: 960,
               height: 640,
               recadrage: { left: -58.38, top: 2.05, width: 175.6, height: 117.07 },
@@ -378,7 +378,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le pic épeiche",
             image: {
-              src: `${dossier}/pic-epeiche.png`,
+              src: `${dossier}/pic-epeiche.webp`,
               width: 942,
               height: 1193,
               recadrage: { left: 0.44, top: -9.68, width: 94.1, height: 119.17 },
@@ -387,7 +387,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "le chevreuil",
             image: {
-              src: `${dossier}/chevreuil-pastille.png`,
+              src: `${dossier}/chevreuil-pastille.webp`,
               width: 1200,
               height: 1200,
               recadrage: { left: -0.26, top: 4.15, width: 118.58, height: 118.58 },
@@ -402,7 +402,7 @@ export const hautsDeFrance: RegionContenu = {
           {
             nom: "Sabrina Sabin, Présidente",
             image: {
-              src: `${dossier}/sabrina-sabin.png`,
+              src: `${dossier}/sabrina-sabin.webp`,
               width: 800,
               height: 1066,
               recadrage: { left: 4.66, top: -57.81, width: 208.82, height: 278.26 },

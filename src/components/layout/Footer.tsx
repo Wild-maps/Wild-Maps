@@ -49,7 +49,7 @@ export function Footer() {
 
       <Houle />
       <Image
-        src="/figma/ui/footer/ocelot.png"
+        src="/figma/ui/footer/ocelot.webp"
         alt=""
         width={438}
         height={635}
@@ -60,7 +60,7 @@ export function Footer() {
       <div className="relative px-5 pb-6 pt-12 lg:ml-[4.0104%] lg:w-[70.104%] lg:px-0 lg:pb-[clamp(12px,1.075vw,20.64px)] lg:pt-[clamp(40px,4.219vw,81px)]">
         <div className="flex items-start gap-[clamp(16px,1.6vw,30.73px)]">
           <Image
-            src="/figma/ui/logo-wildmap.png"
+            src="/figma/ui/logo-wildmap.webp"
             alt=""
             width={106}
             height={95}

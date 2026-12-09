@@ -41,7 +41,7 @@ export function FichesInteractives() {
       <div className="relative mt-[clamp(28px,3.49vw,67px)] lg:aspect-[1920/1480]">
         <div className="apparait relative aspect-[1960/834] overflow-hidden lg:absolute lg:left-[-0.677%] lg:top-0 lg:w-[102.083%]">
           <Image
-            src="/figma/home/fiches/telephone-et-carte.png"
+            src="/figma/home/fiches/telephone-et-carte.webp"
             alt="Fiche animale affichée sur un téléphone, devant la carte interactive"
             width={1920}
             height={1080}
@@ -51,7 +51,7 @@ export function FichesInteractives() {
         </div>
 
         <Image
-          src="/figma/home/fiches/fiche-ecureuil-ordinateur.png"
+          src="/figma/home/fiches/fiche-ecureuil-ordinateur.webp"
           alt="Fiche de l’écureuil volant : identité, habitat, régime, reproduction, mode de vie et anecdotes"
           width={1314}
           height={877}
@@ -74,7 +74,7 @@ export function FichesInteractives() {
         <div className="pointer-events-none mt-8 flex items-center lg:contents">
           <div className="surgit-gauche relative aspect-[360/587] w-[26%] shrink-0 lg:absolute lg:left-[-0.677%] lg:top-[59.865%] lg:w-[18.75%]">
             <Image
-              src="/figma/home/fiches/oiseau-huppe.png"
+              src="/figma/home/fiches/oiseau-huppe.webp"
               alt=""
               fill
               sizes="(min-width: 1024px) 19vw, 26vw"
@@ -92,7 +92,7 @@ export function FichesInteractives() {
           <div className="surgit-droite relative flex aspect-[522.695/609.354] w-[27%] shrink-0 items-center justify-center lg:absolute lg:left-[75.546%] lg:top-[61.571%] lg:w-[27.224%]">
             <div className="relative h-[95.751%] w-[94.064%] rotate-[-3.12deg]">
               <Image
-                src="/figma/home/fiches/oiseau-pic-epeiche.png"
+                src="/figma/home/fiches/oiseau-pic-epeiche.webp"
                 alt=""
                 fill
                 sizes="27vw"

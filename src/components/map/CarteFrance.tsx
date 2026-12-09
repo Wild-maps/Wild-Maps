@@ -24,7 +24,7 @@ const regions = [...regionsCarte].sort((a, b) => ordre.indexOf(a.slug) - ordre.i
 function ImageCarte({ priority, className = "" }: { priority?: boolean; className?: string }) {
   return (
     <div className={`absolute ${className}`} style={boiteCarte}>
-      <Image src="/figma/map/carte-france.jpg" alt="" fill priority={priority} sizes={tailles} className="object-fill" />
+      <Image src="/figma/map/carte-france.webp" alt="" fill priority={priority} sizes={tailles} className="object-fill" />
     </div>
   );
 }

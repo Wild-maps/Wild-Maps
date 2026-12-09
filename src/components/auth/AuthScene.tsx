@@ -17,7 +17,7 @@ const decors: Record<Variant, { behind: ReactNode; front: ReactNode }> = {
         <div style={rang(4)} className="entree-animal pointer-events-none absolute bottom-[-7.306vw] left-[24.783vw] hidden h-[33.656vw] w-[33.974vw] items-center justify-center lg:flex">
           <div className="relative h-[84.37%] w-[84.79%] shrink-0 -scale-y-100 rotate-[168.28deg] overflow-hidden">
             <Image
-              src="/figma/home/hero-singe-gauche.png"
+              src="/figma/home/hero-singe-gauche.webp"
               alt=""
               width={1149}
               height={1369}
@@ -30,7 +30,7 @@ const decors: Record<Variant, { behind: ReactNode; front: ReactNode }> = {
     ),
     front: (
       <Image
-        src="/figma/auth/heron.png"
+        src="/figma/auth/heron.webp"
         alt=""
         width={1306}
         height={1205}
@@ -48,7 +48,7 @@ const decors: Record<Variant, { behind: ReactNode; front: ReactNode }> = {
         </div>
         <div style={rang(4)} className="entree-animal pointer-events-none absolute bottom-[1.354vw] left-[26.875vw] hidden h-[23.229vw] w-[17.24vw] overflow-hidden lg:block">
           <Image
-            src="/figma/auth/murene-gauche.png"
+            src="/figma/auth/murene-gauche.webp"
             alt=""
             width={1024}
             height={1536}
@@ -62,7 +62,7 @@ const decors: Record<Variant, { behind: ReactNode; front: ReactNode }> = {
       <>
         <div style={rang(2)} className="entree-animal pointer-events-none absolute bottom-[-2.76vw] left-[3.49vw] hidden h-[29.74vw] w-[23.281vw] overflow-hidden lg:block">
           <Image
-            src="/figma/home/hero-singe-centre.png"
+            src="/figma/home/hero-singe-centre.webp"
             alt=""
             width={1174}
             height={1340}
@@ -73,7 +73,7 @@ const decors: Record<Variant, { behind: ReactNode; front: ReactNode }> = {
         <div style={rang(6)} className="entree-animal pointer-events-none absolute bottom-[-5.804vw] left-[42.24vw] hidden h-[19.138vw] w-[17.342vw] items-center justify-center lg:flex">
           <div className="relative h-[82.98%] w-[75.49%] shrink-0 -scale-y-100 rotate-[162.08deg] overflow-hidden">
             <Image
-              src="/figma/auth/murene-droite.png"
+              src="/figma/auth/murene-droite.webp"
               alt=""
               width={1023}
               height={1537}

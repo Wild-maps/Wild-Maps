@@ -19,7 +19,7 @@ export function TopBar({ current }: { current?: string }) {
       <div className="flex h-full items-center justify-between pl-[clamp(12px,1.1vw,21px)] pr-[clamp(12px,2.4vw,46px)]">
         <Link href="/" className="marque-tete flex items-center gap-[clamp(8px,1vw,19px)]" aria-label="WildMap, accueil">
           <Image
-            src="/figma/ui/logo-wildmap.png"
+            src="/figma/ui/logo-wildmap.webp"
             alt=""
             width={88}
             height={79}

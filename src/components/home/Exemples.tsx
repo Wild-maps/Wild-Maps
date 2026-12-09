@@ -11,27 +11,27 @@ type Exemple = {
 const exemples: Exemple[] = [
   {
     titre: "La carte et les régions",
-    image: { src: "/figma/home/exemples/carte-regions.png", alt: "Carte de France découpée en régions dans Wild Map" },
+    image: { src: "/figma/home/exemples/carte-regions.webp", alt: "Carte de France découpée en régions dans Wild Map" },
     position: "lg:left-0 lg:top-0",
   },
   {
     titre: "Le système de Ping",
-    image: { src: "/figma/home/exemples/systeme-ping.png", alt: "Repère posé sur la carte, vue rapprochée d’une région" },
+    image: { src: "/figma/home/exemples/systeme-ping.webp", alt: "Repère posé sur la carte, vue rapprochée d’une région" },
     position: "lg:left-[38.409%] lg:top-0",
   },
   {
     titre: "Fiches Animaux Typiques",
-    image: { src: "/figma/home/exemples/fiche-animal.png", alt: "Fiche de l’écureuil volant, espèce menacée" },
+    image: { src: "/figma/home/exemples/fiche-animal.webp", alt: "Fiche de l’écureuil volant, espèce menacée" },
     position: "lg:left-[76.065%] lg:top-0",
   },
   {
     titre: "Fiches Associations régionales",
-    image: { src: "/figma/home/exemples/fiche-association.png", alt: "Fiche du Refuge des Pattes Abandonnées" },
+    image: { src: "/figma/home/exemples/fiche-association.webp", alt: "Fiche du Refuge des Pattes Abandonnées" },
     position: "lg:left-0 lg:top-[53.241%]",
   },
   {
     titre: "Fiches Biomes Régionaux",
-    image: { src: "/figma/home/exemples/fiche-biome.png", alt: "Fiche du biome Forêt vierge, en Provence" },
+    image: { src: "/figma/home/exemples/fiche-biome.webp", alt: "Fiche du biome Forêt vierge, en Provence" },
     position: "lg:left-[38.409%] lg:top-[53.241%]",
   },
   { titre: "Inspections 3D des animaux", position: "lg:left-[76.065%] lg:top-[53.241%]" },
@@ -111,7 +111,7 @@ function Inspection3D() {
         <span className="plateau block size-full rounded-full border-[3px] border-dashed border-white/35" />
       </div>
       <Image
-        src="/figma/home/exemples/ours-3d.png"
+        src="/figma/home/exemples/ours-3d.webp"
         alt="Modèle 3D d’un ours, en maillage"
         width={567}
         height={606}

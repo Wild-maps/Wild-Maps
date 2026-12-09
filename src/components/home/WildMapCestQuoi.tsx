@@ -134,7 +134,7 @@ export function WildMapCestQuoi() {
 
       <div className="apparait relative ml-[-0.417%] mt-[clamp(32px,3.021vw,58px)] aspect-[1896/654] w-[98.75%] overflow-hidden">
         <Image
-          src="/figma/home/wildmap/animaux-3d.png"
+          src="/figma/home/wildmap/animaux-3d.webp"
           alt="Modèles 3D d’un renard, d’un ours et d’un écureuil volant"
           width={1920}
           height={1080}

@@ -104,7 +104,7 @@ export function CommentCaMarche() {
 
       <div aria-hidden className="scene pointer-events-none relative aspect-[1920/498] overflow-hidden">
         <div className="surgit-gauche suit-scene absolute left-[-2.694%] top-[-1.258%] h-[91.933%] w-[22.325%] rotate-[64.67deg]">
-          <Image src="/figma/home/comment-ca-marche/cameleon.png" alt="" fill sizes="23vw" />
+          <Image src="/figma/home/comment-ca-marche/cameleon.webp" alt="" fill sizes="23vw" />
         </div>
         <Image
           src="/figma/home/comment-ca-marche/cameleon-corne.svg"
@@ -121,7 +121,7 @@ export function CommentCaMarche() {
           className="trace suit-scene absolute left-[27.344%] top-[48.544%] h-[2.108%] w-[49.089%] max-w-none"
         />
         <div className="surgit-droite suit-scene absolute left-[84.428%] top-[10.453%] h-[86.4%] w-[18.584%] rotate-[-0.81deg]">
-          <Image src="/figma/home/comment-ca-marche/gecko.png" alt="" fill sizes="19vw" />
+          <Image src="/figma/home/comment-ca-marche/gecko.webp" alt="" fill sizes="19vw" />
         </div>
       </div>
     </section>
