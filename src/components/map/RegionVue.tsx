@@ -8,6 +8,7 @@ import type { Animal, Epingle, RegionContenu } from "@/data/types";
 import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { Cadre } from "./Cadre";
+import { Camera } from "./Camera";
 import { Carrousel } from "./Carrousel";
 import { Fenetre } from "./Fenetre";
 import { FicheAnimal } from "./FicheAnimal";
@@ -32,10 +33,10 @@ const poussiere = Array.from(
   (_, j) => ({ "--dx": `${(j % 2 ? 1 : -1) * (40 + ((j * 37) % 50))}%`, "--dy": `${30 + ((j * 53) % 70)}%` }) as CSSProperties,
 );
 
-function rangsDeChute(liste: Epingle[]) {
+function rangsDeChute(liste: Epingle[], centre: { x: number; y: number }) {
   const rangs: number[] = [];
   liste
-    .map((e, i) => ({ i, d: Math.hypot(e.x + 44.5 - 960, e.y + 132 - 500) }))
+    .map((e, i) => ({ i, d: Math.hypot(e.x - centre.x, e.y - centre.y) }))
     .sort((a, b) => a.d - b.d)
     .forEach(({ i }, k) => (rangs[i] = k));
   return rangs;
@@ -56,6 +57,11 @@ function nomEpingle(e: Epingle, contenu: RegionContenu) {
     return `Habitat : ${h ? `${h.titre.replace("\n", " ")} (${h.sousTitre})` : e.cible}`;
   }
   return `Association : ${contenu.associations.find((x) => x.slug === e.cible)?.nom ?? e.cible}`;
+}
+
+function libelleEpingle(e: Epingle, contenu: RegionContenu) {
+  if (e.type === "habitat") return contenu.habitats.find((x) => x.slug === e.cible)?.titre.replace("\n", " ") ?? e.cible;
+  return contenu.associations.find((x) => x.slug === e.cible)?.nom ?? e.cible;
 }
 
 export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: Suggestion[] }) {
@@ -93,7 +99,11 @@ export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: S
   }
 
   const ouvreAnimal = (a: Animal) => setFiche({ type: "animal", slug: a.slug });
-  const rangs = rangsDeChute(contenu.epingles);
+  const carte = contenu.carte;
+  const rangs = rangsDeChute(
+    contenu.epingles,
+    carte ? { x: carte.region.x + carte.region.w / 2, y: carte.region.y + carte.region.h / 2 } : { x: 960 - 44.5, y: 500 - 132 },
+  );
   const decorVisible = !carrousel && !fiche;
 
   let corps: ReactNode = null;
@@ -129,6 +139,66 @@ export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: S
     }
   }
 
+  const boutonsEpingles = contenu.epingles.map((e, i) => {
+    const modele = epingles[e.type];
+    const sol = (modele.sol / modele.h) * 100;
+    const position: CSSProperties = carte
+      ? ({ "--x": e.x, "--y": e.y, "--sol": modele.sol / modele.w, aspectRatio: `${modele.w} / ${modele.h}` } as CSSProperties)
+      : placerDansCadre({ x: e.x, y: e.y, w: modele.w, h: modele.h });
+    return (
+      <button
+        key={`${e.type}-${e.cible}-${e.x}`}
+        type="button"
+        data-cle={`${e.type}-${e.cible}`}
+        aria-label={nomEpingle(e, contenu)}
+        onClick={() => setFiche({ type: e.type, slug: e.cible })}
+        className={`group absolute cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ciel ${carte ? "epingle-carte" : ""}`}
+        style={{ ...position, ...rang(rangs[i]) }}
+      >
+        <span
+          aria-hidden
+          className="epingle-sol absolute left-[10%] h-[14%] w-[80%] rounded-[50%] border-2 border-creme/80 opacity-0"
+          style={{ top: `${sol - 7}%` }}
+        />
+        <span
+          aria-hidden
+          className="epingle-ombre absolute left-[25.85%] h-[12%] w-[48.3%] rounded-[50%] bg-ecorce shadow-[0_2px_4px_rgba(0,0,0,0.25)] transition-[scale] duration-200 ease-sortie group-hover:scale-90 motion-reduce:transition-none"
+          style={{ top: `${sol - 6}%` }}
+        />
+        {poussiere.map((p, j) => (
+          <span
+            key={j}
+            aria-hidden
+            className="epingle-poussiere absolute left-1/2 -ml-[2.5%] aspect-square w-[5%] rounded-full bg-sable opacity-0"
+            style={{ ...p, top: `${sol - 3}%` }}
+          />
+        ))}
+        <span
+          className="epingle-corps absolute top-0"
+          style={{
+            left: `${(-modele.svg.gauche / modele.w) * 100}%`,
+            width: `${(modele.svg.w / modele.w) * 100}%`,
+            height: `${(modele.svg.h / modele.h) * 100}%`,
+            transformOrigin: `50% ${(132.4 / modele.svg.h) * 100}%`,
+          }}
+        >
+          <Image
+            src={modele.src}
+            alt=""
+            width={Math.round(modele.svg.w)}
+            height={Math.round(modele.svg.h)}
+            className="size-full max-w-none origin-bottom transition-transform duration-200 ease-sortie group-hover:-translate-y-[4%] group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none"
+          />
+        </span>
+        {carte && (
+          <span aria-hidden className="epingle-etiquette">
+            {libelleEpingle(e, contenu)}
+          </span>
+        )}
+      </button>
+    );
+  });
+
   return (
     <>
       <BarreCarte
@@ -145,85 +215,48 @@ export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: S
       />
       <main className="relative h-dvh overflow-hidden bg-foret-950">
         <h1 className="sr-only">{contenu.nom}</h1>
-        <Cadre>
-          <ImageRecadree
-            src={contenu.paysage.src}
-            recadrage={contenu.paysage.recadrage}
-            largeur={contenu.paysage.boite.w}
-            priority
-            className={`arrivee ${decorVisible ? "" : "blur-[5px]"}`}
-            style={placerDansCadre(contenu.paysage.boite)}
-          />
-          <div aria-hidden className="absolute inset-0 bg-[#151515]/45" />
-
-          <div
-            className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${decorVisible ? "" : "invisible opacity-0"}`}
+        {carte ? (
+          <Camera
+            carte={carte}
+            actif={decorVisible}
+            points={contenu.epingles.map((e) => ({ cle: `${e.type}-${e.cible}`, x: e.x, y: e.y }))}
           >
-            {contenu.zones.map((z, i) => (
-              <svg
-                key={z.d.slice(0, 24)}
-                aria-hidden
-                viewBox={`0 0 ${z.boite.w} ${z.boite.h}`}
-                preserveAspectRatio="none"
-                overflow="visible"
-                className="pointer-events-none absolute"
-                style={{ ...placerDansCadre(z.boite), ...rang(i) }}
-              >
-                <path d={z.d} pathLength={1} className="zone-tracee fill-sable stroke-sable [stroke-width:4]" style={{ fillOpacity: z.remplissage ?? 0.45 }} />
-              </svg>
-            ))}
-            {contenu.epingles.map((e, i) => {
-              const modele = epingles[e.type];
-              const sol = (modele.sol / modele.h) * 100;
-              return (
-                <button
-                  key={`${e.type}-${e.cible}-${e.x}`}
-                  type="button"
-                  aria-label={nomEpingle(e, contenu)}
-                  onClick={() => setFiche({ type: e.type, slug: e.cible })}
-                  className="group absolute cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ciel"
-                  style={{ ...placerDansCadre({ x: e.x, y: e.y, w: modele.w, h: modele.h }), ...rang(rangs[i]) }}
+            <div className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${decorVisible ? "" : "invisible opacity-0"}`}>
+              {boutonsEpingles}
+            </div>
+          </Camera>
+        ) : (
+          <Cadre>
+            <ImageRecadree
+              src={contenu.paysage.src}
+              recadrage={contenu.paysage.recadrage}
+              largeur={contenu.paysage.boite.w}
+              priority
+              className={`arrivee ${decorVisible ? "" : "blur-[5px]"}`}
+              style={placerDansCadre(contenu.paysage.boite)}
+            />
+            <div aria-hidden className="absolute inset-0 bg-[#151515]/45" />
+
+            <div
+              className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${decorVisible ? "" : "invisible opacity-0"}`}
+            >
+              {contenu.zones.map((z, i) => (
+                <svg
+                  key={z.d.slice(0, 24)}
+                  aria-hidden
+                  viewBox={`0 0 ${z.boite.w} ${z.boite.h}`}
+                  preserveAspectRatio="none"
+                  overflow="visible"
+                  className="pointer-events-none absolute"
+                  style={{ ...placerDansCadre(z.boite), ...rang(i) }}
                 >
-                  <span
-                    aria-hidden
-                    className="epingle-sol absolute left-[10%] h-[14%] w-[80%] rounded-[50%] border-2 border-creme/80 opacity-0"
-                    style={{ top: `${sol - 7}%` }}
-                  />
-                  <span
-                    aria-hidden
-                    className="epingle-ombre absolute left-[25.85%] h-[12%] w-[48.3%] rounded-[50%] bg-ecorce shadow-[0_2px_4px_rgba(0,0,0,0.25)] transition-[scale] duration-200 ease-sortie group-hover:scale-90 motion-reduce:transition-none"
-                    style={{ top: `${sol - 6}%` }}
-                  />
-                  {poussiere.map((p, j) => (
-                    <span
-                      key={j}
-                      aria-hidden
-                      className="epingle-poussiere absolute left-1/2 -ml-[2.5%] aspect-square w-[5%] rounded-full bg-sable opacity-0"
-                      style={{ ...p, top: `${sol - 3}%` }}
-                    />
-                  ))}
-                  <span
-                    className="epingle-corps absolute top-0"
-                    style={{
-                      left: `${(-modele.svg.gauche / modele.w) * 100}%`,
-                      width: `${(modele.svg.w / modele.w) * 100}%`,
-                      height: `${(modele.svg.h / modele.h) * 100}%`,
-                      transformOrigin: `50% ${(132.4 / modele.svg.h) * 100}%`,
-                    }}
-                  >
-                    <Image
-                      src={modele.src}
-                      alt=""
-                      width={Math.round(modele.svg.w)}
-                      height={Math.round(modele.svg.h)}
-                      className="size-full max-w-none origin-bottom transition-transform duration-200 ease-sortie group-hover:-translate-y-[4%] group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none"
-                    />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Cadre>
+                  <path d={z.d} pathLength={1} className="zone-tracee fill-sable stroke-sable [stroke-width:4]" style={{ fillOpacity: z.remplissage ?? 0.45 }} />
+                </svg>
+              ))}
+              {boutonsEpingles}
+            </div>
+          </Cadre>
+        )}
 
         {carrousel && (
           <Carrousel

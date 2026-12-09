@@ -796,3 +796,53 @@ body {
     }
   }
 }
+
+.epingle-carte {
+  --l: clamp(50px, 3.5vw, 68px);
+  left: 0;
+  top: 0;
+  width: var(--l);
+  transform-origin: 50% calc(var(--sol) * var(--l));
+  translate: calc(var(--tx) + var(--x) * var(--z) * 1px - var(--l) / 2) calc(var(--ty) + var(--y) * var(--z) * 1px - var(--sol) * var(--l));
+  scale: var(--e, 1);
+  will-change: translate;
+}
+
+.epingle-etiquette {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--sol) * var(--l) + 10px);
+  translate: -50% 6px;
+  padding: 4px 12px;
+  border: 3px solid var(--color-ecorce);
+  border-radius: 10px;
+  background: var(--color-sable);
+  color: var(--color-ecorce);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 2px 4px 4px 0 rgb(0 0 0 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-sortie),
+    translate 200ms var(--ease-sortie);
+}
+
+.epingle-carte:hover .epingle-etiquette,
+.epingle-carte:focus-visible .epingle-etiquette,
+.epingle-carte[data-parle] .epingle-etiquette {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.epingle-carte[data-parle] {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epingle-etiquette {
+    transition: none;
+  }
+}
