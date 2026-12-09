@@ -55,6 +55,8 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const [voyage, setVoyage] = useState<{ de: string; vers: string; src: string } | null>(null);
   const [parVoyage, setParVoyage] = useState(false);
   const moteur = useRef<MoteurCamera | null>(null);
+  const enVol = useRef(false);
+  const ficheApres = useRef<Ouverte | null>(null);
   const [carrousel, setCarrousel] = useState(false);
   const [fiche, setFiche] = useState<Ouverte | null>(null);
   const { annonce, annoncer } = useAnnonce();
@@ -70,14 +72,18 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
       const de = courant.current;
       if (cible === de || !contenus.some((c) => c.slug === cible)) return;
       courant.current = cible;
+      ficheApres.current = null;
       setCarrousel(false);
       setFiche(null);
-      if (mouvementReduit()) {
+      // Mouvement réduit, ou un autre changement (retour arrière) pendant un voyage : on y va directement.
+      if (mouvementReduit() || enVol.current) {
+        enVol.current = false;
         setVoyage(null);
         setParVoyage(false);
         setSlug(cible);
         return;
       }
+      enVol.current = true;
       setVoyage({ de, vers: cible, src: carteFranceAdaptee().src });
     },
     [contenus],
@@ -89,15 +95,38 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
     basculer(cible);
   }
 
-  // La carte de France sert au voyage entre régions : on la décode dès que la page est calme.
+  // La carte de France sert au voyage entre régions : on la charge et la décode dès que la page a fini d'arriver.
   useEffect(() => {
     const t = window.setTimeout(() => {
       const image = new window.Image();
       image.src = carteFranceAdaptee().src;
       image.decode().catch(() => undefined);
-    }, 2500);
+    }, 900);
     return () => clearTimeout(t);
   }, []);
+
+  // Les cartes des deux régions voisines (flèches) sont décodées d'avance : sinon Firefox les décode en plein vol.
+  const voisines = [contenus[(i - 1 + n) % n]?.carte?.src, contenus[(i + 1) % n]?.carte?.src].join(" ");
+  useEffect(() => {
+    if (voyage) return;
+    const t = window.setTimeout(() => {
+      for (const src of voisines.split(" ").filter(Boolean)) {
+        const image = new window.Image();
+        image.src = src;
+        image.decode().catch(() => undefined);
+      }
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [voisines, voyage]);
+
+  function finVoyage() {
+    enVol.current = false;
+    setVoyage(null);
+    if (ficheApres.current) {
+      setFiche(ficheApres.current);
+      ficheApres.current = null;
+    }
+  }
 
   useEffect(() => {
     const surRetour = () => {
@@ -139,13 +168,18 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
       basculer(cibleRegion.slug);
     }
     const cible = m[2] ? lireAncre(m[2], cibleRegion) : null;
-    if (cible) {
+    if (cible && enVol.current) ficheApres.current = cible;
+    else if (cible) {
       setCarrousel(false);
       setFiche(cible);
     }
     return true;
   }
 
+  const etape = (s: string) => {
+    const c = contenus.find((x) => x.slug === s);
+    return { slug: s, carte: c?.carte, points: c?.epingles ?? [] };
+  };
   const ouvreAnimal = (a: RegionContenu["animaux"][number]) => setFiche({ type: "animal", slug: a.slug });
   const decorVisible = !carrousel && !fiche;
   const enVoyage = voyage !== null;
@@ -213,15 +247,16 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
         {voyage && (
           <Voyage
             key={`${voyage.de}>${voyage.vers}`}
-            de={{ slug: voyage.de, carte: contenus.find((c) => c.slug === voyage.de)?.carte }}
-            vers={{ slug: voyage.vers, carte: contenus.find((c) => c.slug === voyage.vers)?.carte }}
+            de={etape(voyage.de)}
+            vers={etape(voyage.vers)}
             src={voyage.src}
             depart={() => moteur.current?.vue() ?? null}
             onCouvert={() => {
               setParVoyage(true);
               setSlug(voyage.vers);
             }}
-            onFin={() => setVoyage(null)}
+            pret={() => document.querySelector<HTMLImageElement>("main .camera-monde img")?.decode() ?? Promise.resolve()}
+            onFin={finVoyage}
           />
         )}
         {n > 1 && (

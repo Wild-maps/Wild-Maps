@@ -96,20 +96,6 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
               <div className="camera-piece" style={toutLeCadre}>
             <svg aria-hidden viewBox="0 0 1920 1000" className="pointer-events-none absolute inset-0 size-full overflow-visible">
               <defs>
-                <mask id="france-trou" maskUnits="userSpaceOnUse" x={IX} y={IY} width={IW} height={IH}>
-                  <rect x={IX} y={IY} width={IW} height={IH} fill="#fff" />
-                  {regions.map((r) => (
-                    <path
-                      key={r.slug}
-                      d={r.d}
-                      transform={`translate(${r.x} ${r.y})`}
-                      fill="#000"
-                      className={`transition-opacity ease-sortie motion-reduce:transition-none ${
-                        r.slug === survol ? "opacity-100 duration-200" : "opacity-0 duration-300"
-                      }`}
-                    />
-                  ))}
-                </mask>
                 {intro &&
                   regions.map((r) => (
                     <clipPath key={r.slug} id={`france-${r.slug}`}>
@@ -117,7 +103,26 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
                     </clipPath>
                   ))}
               </defs>
-              <rect x={IX} y={IY} width={IW} height={IH} mask="url(#france-trou)" className="fill-[#151515]/40" />
+              {/* Voile sur toute la carte, avec la région survolée en trou (pair-impair) : un masque SVG agrandi par
+                  la caméra coûte trop cher à Safari. Le trou s'ouvre en fondu grâce au calque qui s'efface par-dessus. */}
+              {active ? (
+                <>
+                  <path
+                    d={`M${IX - active.x} ${IY - active.y}h${IW}v${IH}h${-IW}z${active.d}`}
+                    transform={`translate(${active.x} ${active.y})`}
+                    fillRule="evenodd"
+                    className="fill-[#151515]/40"
+                  />
+                  <path
+                    key={active.slug}
+                    d={active.d}
+                    transform={`translate(${active.x} ${active.y})`}
+                    className="fill-[#151515]/40 opacity-0 transition-opacity duration-200 ease-sortie starting:opacity-100 motion-reduce:transition-none"
+                  />
+                </>
+              ) : (
+                <rect x={IX} y={IY} width={IW} height={IH} className="fill-[#151515]/40" />
+              )}
               {intro &&
                 regions.map((r, i) => (
                   <g key={r.slug} clipPath={`url(#france-${r.slug})`}>

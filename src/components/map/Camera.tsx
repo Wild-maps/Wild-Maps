@@ -68,6 +68,7 @@ export function Camera({
     calque.current
       ?.querySelectorAll<HTMLElement>("[data-cle]")
       .forEach((el) => el.toggleAttribute("data-parle", el.dataset.cle === choisi));
+    if (!choisi) moteur.current?.revenir();
   }, [choisi]);
 
   useEffect(() => {
@@ -133,6 +134,7 @@ export function Camera({
           if (vivant) setAide(null);
         },
         vol: avecVol,
+        points: pointsRef.current,
       },
     );
     moteur.current = m;

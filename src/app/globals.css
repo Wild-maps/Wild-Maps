@@ -953,9 +953,3 @@ body {
 .scene-voyage .camera-arrivee {
   animation: none;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .voyage-entre {
-    animation: fondu 160ms ease-out both;
-  }
-}

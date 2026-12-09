@@ -4,24 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import { posesFrance } from "@/data/france";
 import { regionsCarte } from "@/data/regions";
 import type { CarteRegion } from "@/data/types";
-import { interpolerZoom } from "./moteurCamera";
+import { interpolerZoom, zoomArrivee } from "./moteurCamera";
 
 type Point = { x: number; y: number; z: number };
-export type Etape = { slug: string; carte?: CarteRegion };
+export type Etape = { slug: string; carte?: CarteRegion; points: { x: number; y: number }[] };
 
-const APPARITION = 160;
-const DISPARITION = 340;
+const APPARITION = 140;
+const DISPARITION = 380;
+const ATTENTE_MAX = 700;
 
-// La vue d'ensemble d'une région (celle de la caméra à son arrivée), exprimée dans le repère de la carte de France.
-function vueEnsemble(e: Etape, vw: number, vh: number): Point | null {
-  const p = posesFrance[e.slug];
+// La vue d'arrivée d'une région (celle de la caméra quand elle s'y pose), exprimée dans le repère de la carte de France.
+function vueArrivee(e: Etape, vw: number, vh: number): Point | null {
   const R = e.carte?.region;
-  if (!p || !R) return null;
+  if (!R) return null;
   const haut = Math.min(86, Math.max(60, vw * 0.04479)) + 12;
   const bas = vw < 720 ? 96 : 104;
   const zFit = Math.min(vw / R.w, Math.max(120, vh - haut - bas) / R.h) * 0.94;
-  const z = vh > vw * 1.2 ? zFit * 1.9 : zFit;
-  return versFrance(e.slug, { x: R.x + R.w / 2, y: R.y + R.h / 2 - (haut - bas) / 2 / zFit, z });
+  const x = R.x + R.w / 2;
+  const y = R.y + R.h / 2 - (haut - bas) / 2 / zFit;
+  const zMax = Math.max(zFit * (e.carte?.zoom.plancher ?? 3), Math.min(e.carte?.zoom.max ?? 1, zFit * 5));
+  return versFrance(e.slug, { x, y, z: Math.min(zMax, zoomArrivee(zFit, { x, y, vw, vh, haut, bas }, e.points)) });
 }
 
 function versFrance(slug: string, v: Point): Point | null {
@@ -31,6 +33,7 @@ function versFrance(slug: string, v: Point): Point | null {
 }
 
 const douceur = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const auPlusTard = (p: Promise<unknown>, ms: number) => Promise.race([p.catch(() => undefined), new Promise((r) => setTimeout(r, ms))]);
 
 type VoyageProps = {
   de: Etape;
@@ -38,104 +41,123 @@ type VoyageProps = {
   src: string;
   depart: () => Point | null;
   onCouvert: () => void;
+  pret: () => Promise<unknown>;
   onFin: () => void;
 };
 
 // Entre deux régions : on recule sur la carte de France, on la traverse, on se pose sur la suivante.
-export function Voyage({ de, vers, src, depart, onCouvert, onFin }: VoyageProps) {
+// La région d'arrivée est montée sous le voyage dès le départ ; on ne la dévoile qu'une fois son image décodée.
+export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin }: VoyageProps) {
   const monde = useRef<HTMLDivElement>(null);
-  const [etat, setEtat] = useState<"entre" | "vole" | "sort">("entre");
+  const voile = useRef<SVGSVGElement>(null);
+  const image = useRef<HTMLImageElement>(null);
+  const [etat, setEtat] = useState<"prepare" | "entre" | "vole" | "sort">("prepare");
   const cible = regionsCarte.find((r) => r.slug === vers.slug);
-  const rappels = useRef({ depart, onCouvert, onFin });
+  const rappels = useRef({ depart, onCouvert, pret, onFin });
+  // Le trajet est figé au montage (le composant est remonté pour chaque voyage) : un re-rendu ne le relance pas.
+  const [trajet] = useState({ de, vers });
 
   useEffect(() => {
-    rappels.current = { depart, onCouvert, onFin };
+    rappels.current = { depart, onCouvert, pret, onFin };
   });
 
   useEffect(() => {
     const el = monde.current;
-    if (!el) return;
+    const img = image.current;
+    if (!el || !img) return;
+    let vivant = true;
+    let boucle = 0;
+    const minuteries: number[] = [];
+    const attendre = (ms: number) => new Promise<void>((r) => minuteries.push(window.setTimeout(r, ms)));
     const vw = innerWidth;
     const vh = innerHeight;
     const vueA = rappels.current.depart();
-    const a = (vueA && versFrance(de.slug, vueA)) ?? vueEnsemble(de, vw, vh);
-    const b = vueEnsemble(vers, vw, vh);
-    if (!a || !b) {
-      rappels.current.onCouvert();
-      rappels.current.onFin();
-      return;
-    }
+    const a = (vueA && versFrance(trajet.de.slug, vueA)) ?? vueArrivee(trajet.de, vw, vh);
+    const b = vueArrivee(trajet.vers, vw, vh);
+    // Le voile et le contour vivent à la taille de l'écran (on déplace leur viewBox) : agrandi avec la carte,
+    // le masque SVG ferait des dizaines de milliers de pixels et Safari tomberait à 10 images par seconde.
     const poser = (x: number, y: number, z: number) => {
       el.style.transform = `translate3d(${vw / 2 - x * z}px, ${vh / 2 - y * z}px, 0) scale(${z})`;
+      voile.current?.setAttribute("viewBox", `${x - vw / 2 / z} ${y - vh / 2 / z} ${vw / z} ${vh / z}`);
     };
-    poser(a.x, a.y, a.z);
-    const interp = interpolerZoom([a.x, a.y, vw / a.z], [b.x, b.y, vw / b.z]);
-    const duree = Math.min(2100, Math.max(1100, interp.duree * 0.9));
-    let image = 0;
-    const minuteries: number[] = [];
-    minuteries.push(
-      window.setTimeout(() => {
+
+    (async () => {
+      if (!a || !b) {
         rappels.current.onCouvert();
-        setEtat("vole");
+        rappels.current.onFin();
+        return;
+      }
+      poser(a.x, a.y, a.z);
+      // Pas de flash : la carte de France est décodée avant d'apparaître (préchargée par la page, en général déjà prête).
+      await auPlusTard(img.decode(), 450);
+      if (!vivant) return;
+      setEtat("entre");
+      await attendre(APPARITION);
+      if (!vivant) return;
+      rappels.current.onCouvert();
+      setEtat("vole");
+      const interp = interpolerZoom([a.x, a.y, vw / a.z], [b.x, b.y, vw / b.z]);
+      const duree = Math.min(1900, Math.max(1000, interp.duree * 0.8));
+      await new Promise<void>((fini) => {
         const debut = performance.now();
         const tic = (t: number) => {
+          if (!vivant) return fini();
           const p = Math.min(1, (t - debut) / duree);
           const [x, y, w] = interp(douceur(p));
           poser(x, y, vw / w);
-          if (p < 1) image = requestAnimationFrame(tic);
-          else {
-            setEtat("sort");
-            minuteries.push(window.setTimeout(() => rappels.current.onFin(), DISPARITION));
-          }
+          if (p < 1) boucle = requestAnimationFrame(tic);
+          else fini();
         };
-        image = requestAnimationFrame(tic);
-      }, APPARITION),
-    );
+        boucle = requestAnimationFrame(tic);
+      });
+      if (!vivant) return;
+      await auPlusTard(rappels.current.pret(), ATTENTE_MAX);
+      if (!vivant) return;
+      setEtat("sort");
+      await attendre(DISPARITION);
+      if (vivant) rappels.current.onFin();
+    })();
+
     return () => {
-      cancelAnimationFrame(image);
+      vivant = false;
+      cancelAnimationFrame(boucle);
       minuteries.forEach(clearTimeout);
     };
-  }, [de, vers]);
+  }, [trajet]);
 
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-0 z-10 overflow-clip bg-[#0f2823] transition-opacity ease-sortie ${
-        etat === "sort" ? "opacity-0" : "voyage-entre"
+      data-voyage={etat}
+      className={`absolute inset-0 z-10 touch-none select-none overflow-clip bg-[#0f2823] transition-opacity ease-sortie ${
+        etat === "prepare" || etat === "sort" ? "pointer-events-none opacity-0" : ""
       }`}
-      style={{ transitionDuration: `${DISPARITION}ms` }}
+      style={{ transitionDuration: `${etat === "sort" ? DISPARITION : APPARITION}ms` }}
     >
-      <div ref={monde} className="absolute left-0 top-0 h-[1000px] w-[1920px] origin-top-left">
+      <div ref={monde} className="absolute left-0 top-0 h-[1000px] w-[1920px] origin-top-left will-change-transform">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" draggable={false} className="absolute left-[-19px] top-[-5px] h-[1092px] w-[1941px] max-w-none" />
-        {cible && (
-          <svg viewBox="0 0 1920 1000" className="absolute inset-0 size-full overflow-visible">
-            <defs>
-              <mask id="voyage-trou" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="5000">
-                <rect x="-2000" y="-2000" width="6000" height="5000" fill="#fff" />
-                <path d={cible.d} transform={`translate(${cible.x} ${cible.y})`} fill="#000" />
-              </mask>
-            </defs>
-            <rect
-              x="-2000"
-              y="-2000"
-              width="6000"
-              height="5000"
-              mask="url(#voyage-trou)"
-              className={`fill-[#151515] transition-opacity duration-500 ${etat === "vole" ? "opacity-45" : "opacity-0"}`}
-            />
-            {etat !== "entre" && (
-              <path
-                d={cible.d}
-                transform={`translate(${cible.x} ${cible.y})`}
-                pathLength={1}
-                vectorEffect="non-scaling-stroke"
-                className="dessine fill-none stroke-creme [stroke-dasharray:1] [stroke-linejoin:round] [stroke-width:3]"
-              />
-            )}
-          </svg>
-        )}
+        <img ref={image} src={src} alt="" draggable={false} className="absolute left-[-19px] top-[-5px] h-[1092px] w-[1941px] max-w-none" />
       </div>
+      {cible && (
+        <svg ref={voile} viewBox="0 0 1920 1000" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          {/* Un seul tracé plein avec la région en trou (pair-impair) : un masque SVG coûte trop cher à Safari à chaque image. */}
+          <path
+            d={`M${-2000 - cible.x} ${-2000 - cible.y}h6000v5000h-6000z${cible.d}`}
+            transform={`translate(${cible.x} ${cible.y})`}
+            fillRule="evenodd"
+            className={`fill-[#151515] transition-opacity duration-500 ${etat === "vole" ? "opacity-45" : "opacity-0"}`}
+          />
+          {(etat === "vole" || etat === "sort") && (
+            <path
+              d={cible.d}
+              transform={`translate(${cible.x} ${cible.y})`}
+              pathLength={1}
+              vectorEffect="non-scaling-stroke"
+              className="dessine fill-none stroke-creme [stroke-dasharray:1] [stroke-linejoin:round] [stroke-width:3]"
+            />
+          )}
+        </svg>
+      )}
     </div>
   );
 }

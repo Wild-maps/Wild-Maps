@@ -22,6 +22,7 @@ type Options = {
   auPret: () => void;
   auGeste?: () => void;
   vol?: boolean;
+  points?: PointCamera[];
 };
 
 type Vol = { interp: Interpolation; debut: number; duree: number; fin?: () => void };
@@ -58,6 +59,26 @@ export function interpolerZoom(p0: [number, number, number], p1: [number, number
     };
   }
   return Object.assign(f, { duree: Math.abs(S) * 1000 });
+}
+
+// Zoom d'arrivée sur une région (« contenir ») : un peu plus près que la vue d'ensemble, bien plus en portrait.
+// À l'horizontale, il reste assez large pour garder chaque épingle entière à l'écran.
+export function zoomArrivee(
+  zFit: number,
+  vue: { x: number; y: number; vw: number; vh: number; haut: number; bas: number },
+  points: { x: number; y: number }[],
+) {
+  const { x, y, vw, vh, haut, bas } = vue;
+  const portrait = vh > vw * 1.2;
+  const epingle = Math.max(56, vw * 0.05);
+  let z = zFit * (portrait ? 1.9 : 1.15);
+  for (const p of points) {
+    if (p.x !== x) z = Math.min(z, (vw / 2 - (portrait ? 78 : 40)) / Math.abs(p.x - x));
+    if (portrait) continue;
+    if (p.y < y) z = Math.min(z, (vh / 2 - haut - epingle) / (y - p.y));
+    if (p.y > y) z = Math.min(z, (vh / 2 - bas - 12) / (p.y - y));
+  }
+  return Math.max(zFit, z);
 }
 
 export function creerMoteur(el: Elements, o: Options) {
@@ -457,7 +478,7 @@ export function creerMoteur(el: Elements, o: Options) {
   const depart = ensembleVue();
   cx = depart.x;
   cy = depart.y;
-  const arrivee = !couvrir && vh > vw * 1.2 ? Math.min(zMax, zFit * 1.9) : depart.z;
+  const arrivee = couvrir ? depart.z : Math.min(zMax, zoomArrivee(zFit, { x: cx, y: cy, vw, vh, ...o.marges() }, o.points ?? []));
   const avecVol = o.vol !== false && !o.reduit();
   z = avecVol ? depart.z * 0.82 : arrivee;
   el.monde.dataset.camera = "";
@@ -466,10 +487,21 @@ export function creerMoteur(el: Elements, o: Options) {
   if (avecVol || arrivee !== z) voler(depart.x, depart.y, arrivee, o.auPret);
   else o.auPret();
 
+  // Vue d'avant le clic sur une épingle : on y revient quand sa fiche se ferme.
+  let avantPoint: { x: number; y: number; z: number } | null = null;
+
   function allerA(x: number, y: number, fin: () => void) {
     arreterVisite();
+    avantPoint = { x: cx, y: cy, z };
     const zz = Math.max(z, Math.min(zMax, zFit * 2.6));
     voler(x, y - 40 / zz, zz, fin);
+  }
+
+  function revenir() {
+    if (!avantPoint) return;
+    const { x, y, z: zz } = avantPoint;
+    avantPoint = null;
+    voler(x, y, zz);
   }
 
   return {
@@ -477,6 +509,7 @@ export function creerMoteur(el: Elements, o: Options) {
     zoomer,
     ensemble,
     allerA,
+    revenir,
     lancerVisite,
     arreterVisite,
     enVisite: () => visite !== null,

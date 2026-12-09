@@ -131,7 +131,12 @@ export function Recherche({ index, libelleSurvol, onSuggestion, onBientot }: Rec
             id={`${id}-option-${i}`}
             role="option"
             aria-selected={i === actif}
-            onPointerDown={(e) => e.preventDefault()}
+            // Garder le focus dans le champ, sinon le blur ferme la liste avant le clic. Au doigt, on passe par mousedown :
+            // empêcher pointerdown supprimerait le clic dans Safari iOS.
+            onPointerDown={(e) => {
+              if (e.pointerType === "mouse") e.preventDefault();
+            }}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => choisir(s)}
             onPointerMove={() => setActif(i)}
             className={`flex cursor-pointer items-baseline justify-between gap-4 px-4 py-2 ${i === actif ? "bg-foret-700" : ""}`}
