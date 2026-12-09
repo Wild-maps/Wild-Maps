@@ -23,6 +23,8 @@ type Options = {
   auGeste?: () => void;
   vol?: boolean;
   points?: PointCamera[];
+  // Vue de départ (par exemple la région qu'on vient de quitter) : la caméra en part et recule jusqu'à la vue d'ensemble.
+  depart?: { x: number; y: number; z: number };
 };
 
 type Vol = { interp: Interpolation; debut: number; duree: number; fin?: () => void };
@@ -101,6 +103,9 @@ export function creerMoteur(el: Elements, o: Options) {
   let visite: { stop: boolean; annuler?: () => void } | null = null;
   let miniVisible = false;
   let detruit = false;
+  let fige = false;
+  // Pendant la plongée vers une région, plus aucun geste ne peut détourner la caméra : la page change à l'arrivée.
+  let verrou = false;
 
   function mesurer() {
     vw = el.vue.clientWidth;
@@ -154,12 +159,16 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   function lancer() {
-    if (boucle || detruit) return;
+    if (boucle || detruit || fige) return;
     dernier = performance.now();
     boucle = requestAnimationFrame(tic);
   }
 
   function tic(t: number) {
+    if (fige) {
+      boucle = 0;
+      return;
+    }
     const dt = Math.min(34, t - dernier);
     dernier = t;
     let actif = false;
@@ -220,7 +229,7 @@ export function creerMoteur(el: Elements, o: Options) {
     boucle = actif || saisie ? requestAnimationFrame(tic) : 0;
   }
 
-  function voler(x: number, y: number, zz: number, fin?: () => void) {
+  function voler(x: number, y: number, zz: number, fin?: () => void, dureeMax = 2600) {
     cibleZoom = null;
     vx = vy = 0;
     if (o.reduit()) {
@@ -232,11 +241,12 @@ export function creerMoteur(el: Elements, o: Options) {
       return;
     }
     const interp = interpolerZoom([cx, cy, vw / z], [x, y, vw / zz]);
-    vol = { interp, debut: performance.now(), duree: borne(interp.duree * 0.85, 650, 2600), fin };
+    vol = { interp, debut: performance.now(), duree: borne(interp.duree * 0.85, Math.min(650, dureeMax), dureeMax), fin };
     lancer();
   }
 
   function zoomer(facteur: number, ax = vw / 2, ay = vh / 2) {
+    if (verrou) return;
     vol = null;
     const base = cibleZoom ? cibleZoom.z : z;
     const zz = borne(base * facteur, zFit * 0.92, zMax * 1.08);
@@ -252,6 +262,7 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   function ensemble() {
+    if (verrou) return;
     const e = ensembleVue();
     voler(e.x, e.y, e.z);
   }
@@ -267,6 +278,7 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   async function lancerVisite(points: PointCamera[]) {
+    if (verrou) return;
     const jeton: { stop: boolean; annuler?: () => void } = { stop: false };
     visite = jeton;
     const zz = Math.min(zMax, zFit * 2.6);
@@ -312,6 +324,10 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   function surAppui(e: PointerEvent) {
+    if (verrou) {
+      e.preventDefault();
+      return;
+    }
     if (!o.actif() || (e.pointerType === "mouse" && e.button !== 0)) return;
     if ((e.target as Element).closest("button")) return;
     interaction();
@@ -382,12 +398,20 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   function surDoubleClic(e: MouseEvent) {
+    if (verrou) {
+      e.preventDefault();
+      return;
+    }
     if (!o.actif() || (e.target as Element).closest("button, a")) return;
     interaction();
     zoomer(e.shiftKey ? 0.5 : 2, e.clientX, e.clientY);
   }
 
   function surMolette(e: WheelEvent) {
+    if (verrou) {
+      e.preventDefault();
+      return;
+    }
     if (!o.actif()) return;
     e.preventDefault();
     interaction();
@@ -407,6 +431,7 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   function surTouche(e: KeyboardEvent) {
+    if (verrou) return;
     if (!o.actif() || e.metaKey || e.ctrlKey || e.altKey) return;
     const cible = e.target as HTMLElement;
     if (cible.closest("input, textarea, select, [contenteditable], dialog")) return;
@@ -447,6 +472,10 @@ export function creerMoteur(el: Elements, o: Options) {
     lancer();
   }
   function surMiniAppui(e: PointerEvent) {
+    if (verrou) {
+      e.preventDefault();
+      return;
+    }
     e.stopPropagation();
     interaction();
     deplaceMini = true;
@@ -481,23 +510,43 @@ export function creerMoteur(el: Elements, o: Options) {
   const arrivee = couvrir ? depart.z : Math.min(zMax, zoomArrivee(zFit, { x: cx, y: cy, vw, vh, ...o.marges() }, o.points ?? []));
   const avecVol = o.vol !== false && !o.reduit();
   z = avecVol ? depart.z * 0.82 : arrivee;
+  if (o.depart && !o.reduit()) {
+    cx = o.depart.x;
+    cy = o.depart.y;
+    z = o.depart.z;
+  }
   el.monde.dataset.camera = "";
   el.calque.dataset.camera = "";
   dessiner();
-  if (avecVol || arrivee !== z) voler(depart.x, depart.y, arrivee, o.auPret);
+  if (o.depart && !o.reduit()) voler(depart.x, depart.y, arrivee, o.auPret, 1500);
+  else if (avecVol || arrivee !== z) voler(depart.x, depart.y, arrivee, o.auPret);
   else o.auPret();
 
   // Vue d'avant le clic sur une épingle : on y revient quand sa fiche se ferme.
   let avantPoint: { x: number; y: number; z: number } | null = null;
 
   function allerA(x: number, y: number, fin: () => void) {
+    if (verrou) return;
     arreterVisite();
     avantPoint = { x: cx, y: cy, z };
     const zz = Math.max(z, Math.min(zMax, zFit * 2.6));
     voler(x, y - 40 / zz, zz, fin);
   }
 
+  // Plonge vers une vue (une région de la France) puis fige la caméra : la page suivante prend le relais sur cette image.
+  function plonger(x: number, y: number, zz: number, fin: () => void) {
+    arreterVisite();
+    verrou = true;
+    saisie = false;
+    vx = vy = 0;
+    voler(x, y, zz, () => {
+      fige = true;
+      fin();
+    }, 950);
+  }
+
   function revenir() {
+    if (verrou) return;
     if (!avantPoint) return;
     const { x, y, z: zz } = avantPoint;
     avantPoint = null;
@@ -510,6 +559,7 @@ export function creerMoteur(el: Elements, o: Options) {
     ensemble,
     allerA,
     revenir,
+    plonger,
     lancerVisite,
     arreterVisite,
     enVisite: () => visite !== null,

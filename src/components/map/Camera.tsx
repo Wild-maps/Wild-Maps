@@ -26,6 +26,7 @@ type CameraProps = {
   onPoint?: (cle: string) => void;
   libelleVisite?: string;
   moteurRef?: RefObject<MoteurCamera | null>;
+  depart?: { x: number; y: number; z: number };
   children?: ReactNode;
 };
 
@@ -43,6 +44,7 @@ export function Camera({
   onPoint,
   libelleVisite = "Survoler la région",
   moteurRef,
+  depart,
   children,
 }: CameraProps) {
   const vue = useRef<HTMLDivElement>(null);
@@ -52,7 +54,9 @@ export function Camera({
   const miniCadre = useRef<HTMLDivElement>(null);
   const moteur = useRef<MoteurCamera | null>(null);
   const actifRef = useRef(actif);
-  const [source, setSource] = useState(carte.apercu);
+  // Partie d'une vue rapprochée (retour depuis une région), la caméra montre tout de suite l'image HD.
+  const [source, setSource] = useState(depart ? carte.src : carte.apercu);
+  const [vueDepart] = useState(depart);
   const [visite, setVisite] = useState(false);
   const [avecVol] = useState(vol);
   const [aide, setAide] = useState<"tactile" | "souris" | null>(null);
@@ -135,6 +139,7 @@ export function Camera({
         },
         vol: avecVol,
         points: pointsRef.current,
+        depart: vueDepart,
       },
     );
     moteur.current = m;
@@ -149,7 +154,7 @@ export function Camera({
       moteur.current = null;
       if (moteurRef?.current === m) moteurRef.current = null;
     };
-  }, [carte, avecVol, moteurRef]);
+  }, [carte, avecVol, moteurRef, vueDepart]);
 
   function basculerVisite() {
     const m = moteur.current;

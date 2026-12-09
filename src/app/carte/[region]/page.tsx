@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AttenteRegion } from "@/components/map/AttenteRegion";
 import { RegionVue } from "@/components/map/RegionVue";
 import { chargerContenus, getContenu, getIndexRecherche } from "@/lib/regions";
 
@@ -29,7 +30,7 @@ async function Region({ params }: { params: Promise<{ region: string }> }) {
 
 export default function RegionPage({ params }: PageProps<"/carte/[region]">) {
   return (
-    <Suspense fallback={<div className="h-dvh bg-foret-950" />}>
+    <Suspense fallback={<AttenteRegion />}>
       <Region params={params} />
     </Suspense>
   );

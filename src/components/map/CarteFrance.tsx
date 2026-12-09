@@ -1,13 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { rang } from "@/components/ui/rang";
 import { regionsCarte, type RegionCarte, type Suggestion } from "@/data/regions";
 import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { Camera, pieceCamera } from "./Camera";
 import { carteFrance, carteFranceAdaptee } from "@/data/france";
+import type { CarteRegion } from "@/data/types";
+import type { MoteurCamera } from "./moteurCamera";
+import { finirPassage, lirePassage, poserPassage } from "./passage";
+import { vueArrivee } from "./Voyage";
 import { effacerEncre } from "@/components/ui/encre";
 
 const toutLeCadre = pieceCamera(carteFrance.region);
@@ -24,26 +28,42 @@ const classeTrace = "fill-transparent stroke-transparent stroke-[4] outline-none
 
 let carteDessinee = false;
 
-export function CarteFrance({ actives, index }: { actives: string[]; index: Suggestion[] }) {
+const APRES_REGION = { classe: "scene-voyage", style: {}, fin: () => {} };
+
+type Cadres = Record<string, { carte?: CarteRegion; points: { x: number; y: number }[] }>;
+
+export function CarteFrance({ actives, index, cadres }: { actives: string[]; index: Suggestion[]; cadres: Cadres }) {
   const router = useRouter();
-  const [survol, setSurvol] = useState<string | null>(null);
+  // Retour depuis une région : on repart de la vue où elle était, la région encore éclairée, et on recule.
+  // Next garde la page en mémoire et la réaffiche telle quelle : le passage est relu à chaque affichage.
+  const [entree, setEntree] = useState(() => ({ n: 0, depuis: lirePassage("france") }));
+  const depuis = entree.depuis;
+  const dejaAffichee = useRef(false);
+  const [survol, setSurvol] = useState<string | null>(depuis?.slug ?? null);
   const scene = useRef<HTMLDivElement>(null);
-  const plongee = useRef<Animation | null>(null);
+  const moteur = useRef<MoteurCamera | null>(null);
+  const plongee = useRef(false);
   const { annonce, annoncer } = useAnnonce();
-  const [intro, setIntro] = useState(() => !carteDessinee);
+  const [intro, setIntro] = useState(() => !carteDessinee && !depuis);
   // L'image 8K sur grand écran, la 4K ailleurs : choisie au premier rendu client, l'aperçu servi est le même.
   const [carte] = useState(() => (typeof window === "undefined" ? carteFrance : carteFranceAdaptee()));
 
   const active = regions.find((r) => r.slug === survol);
 
-  useEffect(
-    () => () => {
-      plongee.current?.cancel();
-      plongee.current = null;
+  useLayoutEffect(() => {
+    const p = lirePassage("france");
+    if (dejaAffichee.current) {
+      // Réaffichage : caméra neuve (partant de la région quittée s'il y en a une), sans fondu depuis le noir.
+      setEntree((e) => ({ n: e.n + 1, depuis: p }));
+      setSurvol(p?.slug ?? null);
+    }
+    dejaAffichee.current = true;
+    finirPassage();
+    return () => {
+      plongee.current = false;
       setSurvol(null);
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     carteDessinee = true;
@@ -53,32 +73,33 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
     return () => clearTimeout(minuterie);
   }, [intro]);
 
+  // Pendant la plongée, la région visée reste éclairée quoi que fasse le pointeur.
+  const survoler = (slug: string | null) => !plongee.current && setSurvol(slug);
   const evenements = (r: RegionCarte) => ({
-    onPointerEnter: () => setSurvol(r.slug),
-    onPointerLeave: () => setSurvol((s) => (s === r.slug ? null : s)),
-    onFocus: () => setSurvol(r.slug),
-    onBlur: () => setSurvol((s) => (s === r.slug ? null : s)),
+    onPointerEnter: () => survoler(r.slug),
+    onPointerLeave: () => !plongee.current && setSurvol((s) => (s === r.slug ? null : s)),
+    onFocus: () => survoler(r.slug),
+    onBlur: () => !plongee.current && setSurvol((s) => (s === r.slug ? null : s)),
   });
 
+  // Clic sur une région : la caméra plonge jusqu'à la vue exacte où la région va s'ouvrir, puis on change de page.
+  // La page région reprend cette image et la remplace en fondu : pas d'écran vide entre les deux.
   function suivreLien(e: MouseEvent<Element>, r: RegionCarte, href: string) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (plongee.current) return;
-    const el = scene.current?.querySelector<HTMLElement>(".camera-arrivee");
-    const trace = e.currentTarget.querySelector("path");
-    if (!el || !trace || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const m = moteur.current;
+    const cadre = cadres[r.slug];
+    const vue = cadre && vueArrivee({ slug: r.slug, carte: cadre.carte, points: cadre.points }, window.innerWidth, window.innerHeight);
+    if (!m || !vue || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       router.push(href);
       return;
     }
-    const b = trace.getBoundingClientRect();
-    const v = el.getBoundingClientRect();
-    el.style.transformOrigin = `${b.x + b.width / 2 - v.x}px ${b.y + b.height / 2 - v.y}px`;
-    const a = el.animate(
-      [{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.4 }, { transform: "scale(2.1)", opacity: 0 }],
-      { duration: 520, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
-    );
-    plongee.current = a;
-    window.setTimeout(() => router.push(href), 300);
+    plongee.current = true;
+    setSurvol(r.slug);
+    router.prefetch(href);
+    poserPassage({ vers: "region", slug: r.slug, vue, src: carte.src });
+    m.plonger(vue.x, vue.y, vue.z, () => router.push(href));
   }
 
   return (
@@ -89,6 +110,10 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
         <div ref={scene} className={`absolute inset-0 ${intro ? "carte-intro" : ""}`}>
           <Camera
             carte={carte}
+            key={entree.n}
+            moteurRef={moteur}
+            depart={depuis?.vue}
+            glisse={depuis || entree.n > 0 ? APRES_REGION : undefined}
             points={[]}
             actif
             assombri={false}
@@ -179,11 +204,11 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
                     onClick={(e) => suivreLien(e, r, `/carte/${r.slug}`)}
                     {...evenements(r)}
                     onPointerEnter={() => {
-                      setSurvol(r.slug);
+                      survoler(r.slug);
                       router.prefetch(`/carte/${r.slug}`);
                     }}
                     onFocus={() => {
-                      setSurvol(r.slug);
+                      survoler(r.slug);
                       router.prefetch(`/carte/${r.slug}`);
                     }}
                   >

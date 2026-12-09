@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CarteFrance } from "@/components/map/CarteFrance";
-import { getIndexRecherche, getRegionsActives } from "@/lib/regions";
+import { chargerContenus, getIndexRecherche } from "@/lib/regions";
 
 export const metadata: Metadata = {
   title: "Carte des régions — WildMap",
@@ -8,6 +8,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CartePage() {
-  const [actives, index] = await Promise.all([getRegionsActives(), getIndexRecherche()]);
-  return <CarteFrance actives={actives} index={index} />;
+  const [contenus, index] = await Promise.all([chargerContenus(), getIndexRecherche()]);
+  // Cadre de chaque région (sa carte et ses épingles) : la France plonge pile sur la vue où la région s'ouvrira.
+  const cadres = Object.fromEntries(contenus.map((c) => [c.slug, { carte: c.carte, points: c.epingles.map(({ x, y }) => ({ x, y })) }]));
+  return <CarteFrance actives={contenus.map((c) => c.slug)} index={index} cadres={cadres} />;
 }

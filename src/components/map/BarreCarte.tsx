@@ -15,7 +15,7 @@ const pastilleIcone = "absolute left-1/2 top-1/2 h-auto w-[56.67%] -translate-x-
 
 type BarreCarteProps = {
   index: Suggestion[];
-  retour: { href: string; label: string };
+  retour: { href: string; label: string; avant?: () => void };
   libelleSurvol?: string | null;
   onSuggestion?: (s: Suggestion) => boolean;
   onBientot: (nom: string) => void;
@@ -33,6 +33,7 @@ export function BarreCarte({ index, retour, libelleSurvol, onSuggestion, onBient
         <PillButton
           href={retour.href}
           aria-label={retour.label}
+          onClick={retour.avant}
           className="h-[clamp(40px,2.604vw,50px)] w-[clamp(39px,2.552vw,49px)] shrink-0"
         >
           <Image src="/figma/map/icone-retour.svg" alt="" width={31} height={31} className="size-[clamp(24px,1.615vw,31px)]" />

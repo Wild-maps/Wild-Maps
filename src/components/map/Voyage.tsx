@@ -14,7 +14,7 @@ const DISPARITION = 380;
 const ATTENTE_MAX = 700;
 
 // La vue d'arrivée d'une région (celle de la caméra quand elle s'y pose), exprimée dans le repère de la carte de France.
-function vueArrivee(e: Etape, vw: number, vh: number): Point | null {
+export function vueArrivee(e: Etape, vw: number, vh: number): Point | null {
   const R = e.carte?.region;
   if (!R) return null;
   const haut = Math.min(86, Math.max(60, vw * 0.04479)) + 12;
@@ -26,7 +26,7 @@ function vueArrivee(e: Etape, vw: number, vh: number): Point | null {
   return versFrance(e.slug, { x, y, z: Math.min(zMax, zoomArrivee(zFit, { x, y, vw, vh, haut, bas }, e.points)) });
 }
 
-function versFrance(slug: string, v: Point): Point | null {
+export function versFrance(slug: string, v: Point): Point | null {
   const p = posesFrance[slug];
   if (!p) return null;
   return { x: p.x + (v.x - p.rx) * p.echelle, y: p.y + (v.y - p.ry) * p.echelle, z: v.z / p.echelle };
@@ -161,3 +161,80 @@ export function Voyage({ de, vers, src, depart, onCouvert, pret, onFin }: Voyage
     </div>
   );
 }
+
+// La carte de France figée sur une vue, avec la région visée éclairée comme au survol : c'est l'image exacte
+// sur laquelle la carte de France s'est arrêtée, reprise telle quelle par la page région.
+export function PlanFrance({ src, vue, slug }: { src: string; vue: Point; slug: string }) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const cible = regionsCarte.find((r) => r.slug === slug);
+  return (
+    <>
+      <div
+        className="absolute left-0 top-0 h-[1000px] w-[1920px] origin-top-left"
+        style={{ transform: `translate3d(${vw / 2 - vue.x * vue.z}px, ${vh / 2 - vue.y * vue.z}px, 0) scale(${vue.z})` }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" decoding="sync" draggable={false} className="absolute left-[-19px] top-[-5px] h-[1092px] w-[1941px] max-w-none" />
+      </div>
+      {cible && (
+        <svg
+          viewBox={`${vue.x - vw / 2 / vue.z} ${vue.y - vh / 2 / vue.z} ${vw / vue.z} ${vh / vue.z}`}
+          preserveAspectRatio="none"
+          className="absolute inset-0 size-full"
+        >
+          <path
+            d={`M${-2000 - cible.x} ${-2000 - cible.y}h6000v5000h-6000z${cible.d}`}
+            transform={`translate(${cible.x} ${cible.y})`}
+            fillRule="evenodd"
+            className="fill-[#151515]/40"
+          />
+          <path
+            d={cible.d}
+            transform={`translate(${cible.x} ${cible.y})`}
+            className="fill-none stroke-creme/70 [stroke-linejoin:round] [stroke-width:1.6]"
+          />
+        </svg>
+      )}
+    </>
+  );
+}
+
+type AtterrissageProps = { src: string; vue: Point; slug: string; pret: () => Promise<unknown>; onFin: () => void };
+
+// Arrivée depuis la carte de France : la page région s'ouvre sur l'image où la France s'est arrêtée,
+// puis la carte de la région (même cadrage) apparaît en fondu dès que son image est décodée.
+export function Atterrissage({ src, vue, slug, pret, onFin }: AtterrissageProps) {
+  const [sort, setSort] = useState(false);
+  const rappels = useRef({ pret, onFin });
+
+  useEffect(() => {
+    rappels.current = { pret, onFin };
+  });
+
+  useEffect(() => {
+    let vivant = true;
+    let minuterie = 0;
+    auPlusTard(rappels.current.pret(), 900).then(() => {
+      if (!vivant) return;
+      setSort(true);
+      minuterie = window.setTimeout(() => vivant && rappels.current.onFin(), DISPARITION);
+    });
+    return () => {
+      vivant = false;
+      clearTimeout(minuterie);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden
+      data-voyage={sort ? "sort" : "pose"}
+      className={`absolute inset-0 z-10 touch-none select-none overflow-clip bg-[#0f2823] transition-opacity ease-sortie ${sort ? "pointer-events-none opacity-0" : ""}`}
+      style={{ transitionDuration: `${DISPARITION}ms` }}
+    >
+      <PlanFrance src={src} vue={vue} slug={slug} />
+    </div>
+  );
+}
+

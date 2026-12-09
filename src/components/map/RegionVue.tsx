@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { carteFranceAdaptee } from "@/data/france";
 import type { Suggestion } from "@/data/regions";
 import type { RegionContenu } from "@/data/types";
@@ -15,7 +15,8 @@ import { FicheBientot } from "./FicheBientot";
 import { FicheHabitat } from "./FicheHabitat";
 import type { MoteurCamera } from "./moteurCamera";
 import { SceneRegion } from "./SceneRegion";
-import { Voyage } from "./Voyage";
+import { finirPassage, lirePassage, poserPassage } from "./passage";
+import { Atterrissage, versFrance, Voyage } from "./Voyage";
 
 type TypeFiche = "animal" | "habitat" | "association";
 type Ouverte = { type: TypeFiche; slug: string };
@@ -53,7 +54,13 @@ function mouvementReduit() {
 export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   const [slug, setSlug] = useState(depart);
   const [voyage, setVoyage] = useState<{ de: string; vers: string; src: string } | null>(null);
-  const [parVoyage, setParVoyage] = useState(false);
+  // Arrivée depuis la carte de France : la page s'ouvre sur l'image où la France s'est arrêtée.
+  // Next garde la page en mémoire et la réaffiche telle quelle : le passage est relu à chaque affichage.
+  const [entree, setEntree] = useState(() => ({ n: 0, arrivee: lirePassage("region", depart) }));
+  const arrivee = entree.arrivee;
+  const [atterrit, setAtterrit] = useState(arrivee !== null);
+  const [parVoyage, setParVoyage] = useState(arrivee !== null);
+  const dejaAffichee = useRef(false);
   const moteur = useRef<MoteurCamera | null>(null);
   const enVol = useRef(false);
   const ficheApres = useRef<Ouverte | null>(null);
@@ -90,7 +97,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   );
 
   function aller(cible: string) {
-    if (voyage || cible === courant.current) return;
+    if (voyage || atterrit || cible === courant.current) return;
     window.history.pushState(null, "", `/carte/${cible}`);
     basculer(cible);
   }
@@ -118,6 +125,17 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
     }, 1500);
     return () => clearTimeout(t);
   }, [voisines, voyage]);
+
+  useLayoutEffect(() => {
+    if (dejaAffichee.current) {
+      // Réaffichage : caméra neuve, posée sans fondu depuis le noir, sur l'image de la France si on en vient.
+      const p = lirePassage("region", courant.current);
+      setEntree((e) => ({ n: e.n + 1, arrivee: p }));
+      setAtterrit(p !== null);
+      setParVoyage(true);
+    }
+    dejaAffichee.current = true;
+  }, []);
 
   function finVoyage() {
     enVol.current = false;
@@ -182,7 +200,14 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
   };
   const ouvreAnimal = (a: RegionContenu["animaux"][number]) => setFiche({ type: "animal", slug: a.slug });
   const decorVisible = !carrousel && !fiche;
-  const enVoyage = voyage !== null;
+  const enVoyage = voyage !== null || atterrit;
+
+  // Retour à la France : elle repartira de la vue actuelle de la région, puis reculera.
+  function versLaFrance() {
+    const v = moteur.current?.vue();
+    const vue = v && versFrance(courant.current, v);
+    if (vue) poserPassage({ vers: "france", slug: courant.current, vue, src: carteFranceAdaptee().src });
+  }
 
   let corps: ReactNode = null;
   let etiquette = "";
@@ -221,7 +246,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
     <>
       <BarreCarte
         index={index}
-        retour={{ href: "/carte", label: "Retour à la carte de France" }}
+        retour={{ href: "/carte", label: "Retour à la carte de France", avant: versLaFrance }}
         libelleSurvol={`${contenu.nom}, France`}
         onSuggestion={ouvrirDepuisRecherche}
         onBientot={annoncer}
@@ -235,7 +260,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
       <main className="relative h-dvh overflow-hidden bg-foret-950">
         <h1 className="sr-only">{contenu.nom}</h1>
         <SceneRegion
-          key={contenu.slug}
+          key={`${contenu.slug}-${entree.n}`}
           contenu={contenu}
           actif={decorVisible && !enVoyage}
           assombri={!decorVisible}
@@ -244,6 +269,19 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
           glisse={parVoyage ? APRES_VOYAGE : undefined}
           moteurRef={moteur}
         />
+        {atterrit && arrivee && (
+          <Atterrissage
+            key={entree.n}
+            src={arrivee.src}
+            vue={arrivee.vue}
+            slug={arrivee.slug}
+            pret={() => document.querySelector<HTMLImageElement>("main .camera-monde img")?.decode() ?? Promise.resolve()}
+            onFin={() => {
+              setAtterrit(false);
+              finirPassage();
+            }}
+          />
+        )}
         {voyage && (
           <Voyage
             key={`${voyage.de}>${voyage.vers}`}
