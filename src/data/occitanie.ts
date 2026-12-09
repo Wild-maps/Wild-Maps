@@ -123,6 +123,85 @@ export const occitanie: RegionContenu = {
         recadrage: { left: -42.4, top: -6.46, width: 189.22, height: 120.9 },
       },
     },
+    {
+      slug: "loutre-d-europe",
+      nom: "Loutre d’Europe",
+      vignette: {
+        src: `${dossier}/loutre-d-europe-fiche.webp`,
+        width: 418,
+        height: 653,
+        boite: { x: -10, y: -40, w: 290, h: 310 },
+        recadrage: { left: -1, top: -7.1, width: 115.3, height: 168.5 },
+      },
+      modele3d: { url: "https://nvezkxhjbhbfghqzhiup.supabase.co/storage/v1/object/public/models/loutre-d-europe.glb" },
+      fiche: {
+        titre: "Loutre d’Europe",
+        statut: "Quasi menacée",
+        couleurStatut: "#d98107",
+        portrait: {
+          src: `${dossier}/loutre-d-europe-fiche.webp`,
+          width: 418,
+          height: 653,
+          boite: { x: 0, y: 180, w: 418, h: 653 },
+        },
+        identite: [
+          { libelle: "Classe", valeur: "Mammifère" },
+          { libelle: "Famille", valeur: "Mustélidé" },
+          { libelle: "Taille", valeur: "110 - 130cm" },
+          { libelle: "Poids", valeur: "5 - 12kg" },
+          { libelle: "Apnée", valeur: "20s - 1min" },
+          { libelle: "Longévité", valeur: "5 - 10 ans" },
+        ],
+        habitat: [
+          { libelle: "Climat", valeur: "Tempéré" },
+          { libelle: "Biome", valeur: "Rivières, Lacs" },
+          { libelle: "Continents", valeur: "Europe, Asie,\nAfrique du Nord" },
+        ],
+        regime: {
+          alimentaire: "Carnivore",
+          aliments: [
+            { icone: "/figma/map/icone-poissons.svg", libelle: "Poissons (truites, anguilles…)" },
+            { icone: "insectes", libelle: "Amphibiens, écrevisses, insectes" },
+          ],
+        },
+        reproduction: [
+          { libelle: "Gestation", valeur: "60 - 62 jours" },
+          { libelle: "Portée", valeur: "1 - 3 loutrons" },
+        ],
+        modeDeVie: [
+          [
+            "La loutre d’Europe est solitaire et territoriale.",
+            "Surtout active la nuit et au crépuscule, elle peut",
+            "parcourir plusieurs kilomètres en une seule nuit.",
+          ],
+          [
+            "Elle vit toujours près de l’eau : rivières, lacs,",
+            "étangs, marais et même côtes marines.",
+            "La femelle élève ses petits dans un gîte caché",
+            "dans la berge, appelé catiche.",
+          ],
+          [
+            "Le poisson représente 50 à 90 % de ses proies.",
+            "Elle mange environ 10 % de son poids chaque jour.",
+          ],
+        ],
+        anecdotes: [
+          [
+            "Sous l’eau, ses oreilles et ses narines se ferment",
+            "hermétiquement ! Elle peut rester jusqu’à une minute",
+            "en plongée.",
+          ],
+          [
+            "Ses longues moustaches blanches, les vibrisses,",
+            "l’aident à repérer les poissons en eau trouble.",
+          ],
+          [
+            "Protégée en France depuis 1972, elle recolonise",
+            "peu à peu les rivières, notamment en Occitanie.",
+          ],
+        ],
+      },
+    },
   ],
   habitats: [
     {
