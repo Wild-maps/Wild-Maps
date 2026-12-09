@@ -84,7 +84,7 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
       { duration: 520, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
     );
     plongee.current = a;
-    a.onfinish = () => router.push(href);
+    window.setTimeout(() => router.push(href), 300);
   }
 
   return (

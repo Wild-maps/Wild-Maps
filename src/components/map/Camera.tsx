@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { classesPilule } from "@/components/ui/PillButton";
 import type { CarteRegion } from "@/data/types";
 import { creerMoteur, type MoteurCamera, type PointCamera } from "./moteurCamera";
@@ -67,11 +67,9 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
       },
     );
     moteur.current = m;
-    const image0 = requestAnimationFrame(() => (els.monde!.dataset.visible = "true"));
 
     return () => {
       vivant = false;
-      cancelAnimationFrame(image0);
       m.detruire();
       moteur.current = null;
     };
@@ -89,6 +87,14 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
   }
 
   const m = LARGEUR_MINI / carte.region.w;
+  const cadrage = {
+    "--rx": carte.region.x,
+    "--ry": carte.region.y,
+    "--rw": carte.region.w,
+    "--rh": carte.region.h,
+    "--lw": carte.largeur,
+    "--lh": carte.hauteur,
+  } as CSSProperties;
 
   return (
     <>
@@ -99,24 +105,13 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
         className="absolute inset-0 cursor-grab touch-none select-none overflow-clip outline-none data-[saisie]:cursor-grabbing focus-visible:shadow-[inset_0_0_0_3px_var(--color-ciel)]"
         style={{ backgroundColor: carte.fond }}
       >
-        <div
-          ref={monde}
-          className="absolute left-0 top-0 origin-top-left opacity-0 transition-opacity duration-700 will-change-transform data-[visible=true]:opacity-100 motion-reduce:transition-none"
-        >
-          <Image
-            src={source}
-            alt=""
-            width={carte.largeur}
-            height={carte.hauteur}
-            unoptimized
-            priority
-            draggable={false}
-            className="block max-w-none"
-            style={{ width: carte.largeur, height: carte.hauteur }}
-          />
+        <div className="camera-arrivee absolute inset-0">
+          <div ref={monde} className="camera-monde" style={cadrage}>
+            <Image src={source} alt="" width={carte.largeur} height={carte.hauteur} unoptimized priority draggable={false} />
+          </div>
         </div>
         <div aria-hidden className={`absolute inset-0 bg-[#151515]/45 transition-opacity duration-300 motion-reduce:transition-none ${actif ? "opacity-0" : ""}`} />
-        <div ref={calque} className="absolute inset-0">
+        <div ref={calque} className="camera-calque absolute inset-0">
           {children}
         </div>
       </div>

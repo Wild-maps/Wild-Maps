@@ -383,6 +383,7 @@ export function creerMoteur(el: Elements, o: Options) {
     };
     const action = actions[e.key];
     if (!action) return;
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && z <= zFit * 1.02 && !vol) return;
     e.preventDefault();
     interaction();
     vol = null;
@@ -431,12 +432,14 @@ export function creerMoteur(el: Elements, o: Options) {
 
   mesurer();
   const depart = ensembleVue();
-  if (vh > vw * 1.2) depart.z = Math.min(zMax, zFit * 1.9);
   cx = depart.x;
   cy = depart.y;
-  z = depart.z * (o.reduit() ? 1 : 0.82);
+  z = depart.z;
+  el.monde.dataset.camera = "";
+  el.calque.dataset.camera = "";
   dessiner();
-  voler(depart.x, depart.y, depart.z, o.auPret);
+  if (vh > vw * 1.2) voler(depart.x, depart.y, Math.min(zMax, zFit * 1.9), o.auPret);
+  else o.auPret();
 
   return {
     zoomer,

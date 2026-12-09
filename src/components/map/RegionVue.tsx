@@ -9,6 +9,7 @@ import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
 import { Cadre } from "./Cadre";
 import { Camera } from "./Camera";
+import { ChangerRegion, sensArrivee, styleArrivee, type Voisine } from "./ChangerRegion";
 import { Carrousel } from "./Carrousel";
 import { Fenetre } from "./Fenetre";
 import { FicheAnimal } from "./FicheAnimal";
@@ -64,7 +65,15 @@ function libelleEpingle(e: Epingle, contenu: RegionContenu) {
   return contenu.associations.find((x) => x.slug === e.cible)?.nom ?? e.cible;
 }
 
-export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: Suggestion[] }) {
+type RegionVueProps = {
+  contenu: RegionContenu;
+  index: Suggestion[];
+  voisines?: { precedente: Voisine; suivante: Voisine };
+};
+
+export function RegionVue({ contenu, index, voisines }: RegionVueProps) {
+  const scene = useRef<HTMLDivElement>(null);
+  const [sens] = useState(() => sensArrivee(contenu.slug));
   const [carrousel, setCarrousel] = useState(false);
   const [fiche, setFiche] = useState<Ouverte | null>(null);
   const { annonce, annoncer } = useAnnonce();
@@ -215,6 +224,7 @@ export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: S
       />
       <main className="relative h-dvh overflow-hidden bg-foret-950">
         <h1 className="sr-only">{contenu.nom}</h1>
+        <div ref={scene} className={`absolute inset-0 ${sens ? "region-glisse" : ""}`} style={styleArrivee(sens)}>
         {carte ? (
           <Camera
             carte={carte}
@@ -257,6 +267,8 @@ export function RegionVue({ contenu, index }: { contenu: RegionContenu; index: S
             </div>
           </Cadre>
         )}
+        </div>
+        {voisines && <ChangerRegion precedente={voisines.precedente} suivante={voisines.suivante} actif={decorVisible} scene={scene} />}
 
         {carrousel && (
           <Carrousel

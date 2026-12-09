@@ -846,3 +846,96 @@ body {
     transition: none;
   }
 }
+
+.camera-monde {
+  --haut: calc(clamp(60px, 4.479vw, 86px) + 12px);
+  --bas: 104px;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--haut) + (100dvh - var(--haut) - var(--bas)) / 2);
+  width: calc(min(100vw, (100dvh - var(--haut) - var(--bas)) * var(--rw) / var(--rh)) * 0.94);
+  aspect-ratio: var(--rw) / var(--rh);
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.camera-monde > img {
+  position: absolute;
+  left: calc(var(--rx) / var(--rw) * -100%);
+  top: calc(var(--ry) / var(--rh) * -100%);
+  width: calc(var(--lw) / var(--rw) * 100%);
+  height: auto;
+  max-width: none;
+}
+
+.camera-monde[data-camera] {
+  left: 0;
+  top: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+  transform-origin: 0 0;
+}
+
+.camera-monde[data-camera] > img {
+  position: static;
+  display: block;
+  width: calc(var(--lw) * 1px);
+  height: calc(var(--lh) * 1px);
+}
+
+.camera-calque:not([data-camera]) {
+  visibility: hidden;
+}
+
+.camera-calque:not([data-camera]) * {
+  animation: none !important;
+}
+
+@media (max-width: 719.98px) {
+  .camera-monde {
+    --bas: 96px;
+  }
+}
+
+@keyframes camera-arrivee {
+  from {
+    opacity: 0;
+    scale: var(--depuis, 1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera-arrivee {
+    animation: camera-arrivee 520ms var(--ease-sortie) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-corps {
+    animation: chute 800ms calc(120ms + var(--i, 0) * 110ms) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-ombre {
+    animation: ombre-chute 800ms calc(120ms + var(--i, 0) * 110ms) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-sol {
+    animation: onde-sol 650ms var(--ease-sortie) calc(520ms + var(--i, 0) * 110ms) both;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-poussiere {
+    animation: poussiere 560ms var(--ease-sortie) calc(520ms + var(--i, 0) * 110ms) both;
+  }
+}
+
+@keyframes region-glisse {
+  from {
+    opacity: 0;
+    translate: var(--glisse, 0) 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .region-glisse {
+    animation: region-glisse 420ms var(--ease-sortie) backwards;
+  }
+}
