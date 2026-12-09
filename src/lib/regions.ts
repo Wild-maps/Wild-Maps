@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
+import { avecCarte } from "@/data/cartes";
 import { construireIndex, contenusRegion, type Suggestion } from "@/data/regions";
 import type { RegionContenu } from "@/data/types";
 import { REGION_SELECT, versContenu, type LigneRegion } from "./contenu-db";
@@ -25,10 +26,10 @@ export async function chargerContenus(): Promise<RegionContenu[]> {
   cacheLife("minutes");
   cacheTag("regions");
   try {
-    return await depuisSupabase();
+    return (await depuisSupabase()).map(avecCarte);
   } catch (erreur) {
     console.error("[wildmap] Supabase indisponible, contenu local utilisé :", erreur);
-    return Object.values(contenusRegion);
+    return Object.values(contenusRegion).map(avecCarte);
   }
 }
 

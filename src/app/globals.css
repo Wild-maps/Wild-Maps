@@ -564,6 +564,10 @@ body {
     animation: fondu 700ms ease 1300ms backwards;
   }
 
+  .carte-intro .camera-monde > img {
+    animation: fondu 700ms ease 1300ms backwards;
+  }
+
   .calque-intro {
     transform-origin: center;
     animation: allume 1500ms var(--ease-sortie) calc(380ms + var(--i, 0) * 60ms) backwards;
@@ -794,5 +798,183 @@ body {
     .scene .suit-scene {
       animation-timeline: --scene;
     }
+  }
+}
+
+.epingle-carte {
+  --l: clamp(50px, 3.5vw, 68px);
+  left: 0;
+  top: 0;
+  width: var(--l);
+  transform-origin: 50% calc(var(--sol) * var(--l));
+  translate: calc(var(--tx) + var(--x) * var(--z) * 1px - var(--l) / 2) calc(var(--ty) + var(--y) * var(--z) * 1px - var(--sol) * var(--l));
+  scale: var(--e, 1);
+  will-change: translate;
+  pointer-events: auto;
+}
+
+.epingle-etiquette {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--sol) * var(--l) + 10px);
+  translate: -50% 6px;
+  padding: 4px 12px;
+  border: 3px solid var(--color-ecorce);
+  border-radius: 10px;
+  background: var(--color-sable);
+  color: var(--color-ecorce);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 2px 4px 4px 0 rgb(0 0 0 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-sortie),
+    translate 200ms var(--ease-sortie);
+}
+
+.epingle-carte:hover .epingle-etiquette,
+.epingle-carte:focus-visible .epingle-etiquette,
+.epingle-carte[data-parle] .epingle-etiquette {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.epingle-carte[data-parle] {
+  z-index: 1;
+}
+
+.epingle-etiquette small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epingle-etiquette {
+    transition: none;
+  }
+}
+
+.camera-monde {
+  --haut: calc(clamp(60px, 4.479vw, 86px) + 12px);
+  --bas: 104px;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--haut) + (100dvh - var(--haut) - var(--bas)) / 2);
+  width: calc(min(100vw, (100dvh - var(--haut) - var(--bas)) * var(--rw) / var(--rh)) * 0.94);
+  aspect-ratio: var(--rw) / var(--rh);
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.camera-piece {
+  position: absolute;
+  left: calc((var(--px) - var(--rx)) / var(--rw) * 100%);
+  top: calc((var(--py) - var(--ry)) / var(--rh) * 100%);
+  width: calc(var(--pw) / var(--rw) * 100%);
+  height: calc(var(--ph) / var(--rh) * 100%);
+  max-width: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera-monde[data-vol]:not([data-camera]) {
+    scale: 0.82;
+  }
+}
+
+.camera-monde[data-ajustement="couvrir"] {
+  top: 50%;
+  width: max(100vw, 100dvh * var(--rw) / var(--rh));
+}
+
+.camera-monde[data-camera] {
+  left: 0;
+  top: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+  transform-origin: 0 0;
+}
+
+.camera-monde[data-camera] .camera-piece {
+  left: calc(var(--px) * 1px);
+  top: calc(var(--py) * 1px);
+  width: calc(var(--pw) * 1px);
+  height: calc(var(--ph) * 1px);
+}
+
+.camera-calque:not([data-camera]) {
+  visibility: hidden;
+}
+
+.camera-calque:not([data-camera]) * {
+  animation: none !important;
+}
+
+@media (max-width: 719.98px) {
+  .camera-monde {
+    --bas: 96px;
+  }
+}
+
+@keyframes camera-arrivee {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera-arrivee {
+    animation: camera-arrivee 520ms var(--ease-sortie) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-corps {
+    animation: chute 800ms calc(120ms + var(--i, 0) * 110ms) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-ombre {
+    animation: ombre-chute 800ms calc(120ms + var(--i, 0) * 110ms) backwards;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-sol {
+    animation: onde-sol 650ms var(--ease-sortie) calc(520ms + var(--i, 0) * 110ms) both;
+  }
+
+  .camera-calque[data-camera] .epingle-carte .epingle-poussiere {
+    animation: poussiere 560ms var(--ease-sortie) calc(520ms + var(--i, 0) * 110ms) both;
+  }
+}
+
+@keyframes scene-entre {
+  from {
+    translate: calc(var(--sens) * 100%) 0;
+  }
+}
+
+@keyframes scene-sort {
+  to {
+    translate: calc(var(--sens) * -100%) 0;
+  }
+}
+
+.scene-sortante {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-entrante {
+    animation: scene-entre 640ms var(--ease-deplace) both;
+  }
+
+  .scene-sortante {
+    animation: scene-sort 640ms var(--ease-deplace) forwards;
+  }
+
+  .scene-entrante .camera-arrivee {
+    animation: none;
   }
 }

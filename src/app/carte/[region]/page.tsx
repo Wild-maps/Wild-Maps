@@ -20,9 +20,9 @@ export async function generateStaticParams() {
 
 async function Region({ params }: { params: Promise<{ region: string }> }) {
   const { region } = await params;
-  const [contenu, index] = await Promise.all([getContenu(region), getIndexRecherche()]);
-  if (!contenu) notFound();
-  return <RegionVue key={contenu.slug} contenu={contenu} index={index} />;
+  const [contenus, index] = await Promise.all([chargerContenus(), getIndexRecherche()]);
+  if (!contenus.some((c) => c.slug === region)) notFound();
+  return <RegionVue contenus={contenus} depart={region} index={index} />;
 }
 
 export default function RegionPage({ params }: PageProps<"/carte/[region]">) {
