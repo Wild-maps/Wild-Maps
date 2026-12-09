@@ -20,6 +20,8 @@ type Options = {
   auPoint: (cle: string | null) => void;
   auFinVisite: () => void;
   auPret: () => void;
+  auGeste?: () => void;
+  vol?: boolean;
 };
 
 type Vol = { interp: Interpolation; debut: number; duree: number; fin?: () => void };
@@ -268,6 +270,12 @@ export function creerMoteur(el: Elements, o: Options) {
   }
 
   const doigts = new Map<number, { x: number; y: number }>();
+  let origine = { x: 0, y: 0 };
+  let glisse = false;
+  const avaler = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
   let echantillons: { t: number; x: number; y: number }[] = [];
   let precedent = { x: 0, y: 0, d: 0 };
 
@@ -279,14 +287,16 @@ export function creerMoteur(el: Elements, o: Options) {
 
   function interaction() {
     arreterVisite();
+    o.auGeste?.();
   }
 
   function surAppui(e: PointerEvent) {
     if (!o.actif() || (e.pointerType === "mouse" && e.button !== 0)) return;
-    if ((e.target as Element).closest("button, a")) return;
+    if ((e.target as Element).closest("button")) return;
     interaction();
-    el.vue.setPointerCapture(e.pointerId);
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    origine = { x: e.clientX, y: e.clientY };
+    glisse = false;
     saisie = true;
     vol = null;
     cibleZoom = null;
@@ -300,6 +310,10 @@ export function creerMoteur(el: Elements, o: Options) {
   function surDeplacement(e: PointerEvent) {
     if (!doigts.has(e.pointerId)) return;
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!glisse && (doigts.size > 1 || Math.hypot(e.clientX - origine.x, e.clientY - origine.y) > 6)) {
+      glisse = true;
+      for (const id of doigts.keys()) if (!el.vue.hasPointerCapture(id)) el.vue.setPointerCapture(id);
+    }
     const now = etatDoigts();
     if (doigts.size >= 2 && precedent.d > 0) {
       const ix = cx + (precedent.x - vw / 2) / z;
@@ -330,6 +344,10 @@ export function creerMoteur(el: Elements, o: Options) {
     }
     saisie = false;
     delete el.vue.dataset.saisie;
+    if (glisse) {
+      el.vue.addEventListener("click", avaler, { capture: true, once: true });
+      setTimeout(() => el.vue.removeEventListener("click", avaler, { capture: true }), 0);
+    }
     const t = performance.now();
     const recents = echantillons.filter((s) => t - s.t < 90);
     if (recents.length > 1 && !o.reduit()) {
@@ -439,16 +457,25 @@ export function creerMoteur(el: Elements, o: Options) {
   const depart = ensembleVue();
   cx = depart.x;
   cy = depart.y;
-  z = depart.z;
+  const arrivee = !couvrir && vh > vw * 1.2 ? Math.min(zMax, zFit * 1.9) : depart.z;
+  const avecVol = o.vol !== false && !o.reduit();
+  z = avecVol ? depart.z * 0.82 : arrivee;
   el.monde.dataset.camera = "";
   el.calque.dataset.camera = "";
   dessiner();
-  if (!couvrir && vh > vw * 1.2) voler(depart.x, depart.y, Math.min(zMax, zFit * 1.9), o.auPret);
+  if (avecVol || arrivee !== z) voler(depart.x, depart.y, arrivee, o.auPret);
   else o.auPret();
+
+  function allerA(x: number, y: number, fin: () => void) {
+    arreterVisite();
+    const zz = Math.max(z, Math.min(zMax, zFit * 2.6));
+    voler(x, y - 40 / zz, zz, fin);
+  }
 
   return {
     zoomer,
     ensemble,
+    allerA,
     lancerVisite,
     arreterVisite,
     enVisite: () => visite !== null,

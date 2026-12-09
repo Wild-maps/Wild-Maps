@@ -37,8 +37,11 @@ function nomEpingle(e: Epingle, contenu: RegionContenu) {
 }
 
 function libelleEpingle(e: Epingle, contenu: RegionContenu) {
-  if (e.type === "habitat") return contenu.habitats.find((x) => x.slug === e.cible)?.titre.replace("\n", " ") ?? e.cible;
-  return contenu.associations.find((x) => x.slug === e.cible)?.nom ?? e.cible;
+  if (e.type === "habitat") {
+    const h = contenu.habitats.find((x) => x.slug === e.cible);
+    return { nom: h?.titre.replace("\n", " ") ?? e.cible, sous: h?.sousTitre ?? "Habitat" };
+  }
+  return { nom: contenu.associations.find((x) => x.slug === e.cible)?.nom ?? e.cible, sous: "Association" };
 }
 
 const BORD = 4;
@@ -55,9 +58,10 @@ type SceneRegionProps = {
   assombri: boolean;
   onEpingle: (type: Epingle["type"], slug: string) => void;
   glisse?: Glisse;
+  choisi?: string | null;
 };
 
-export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse }: SceneRegionProps) {
+export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse, choisi = null }: SceneRegionProps) {
   const carte = contenu.carte;
   const rangs = rangsDeChute(
     contenu.epingles,
@@ -77,8 +81,10 @@ export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse }: Sce
         type="button"
         data-cle={`${e.type}-${e.cible}`}
         aria-label={nomEpingle(e, contenu)}
-        onClick={() => onEpingle(e.type, e.cible)}
-        className={`group absolute cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ciel ${carte ? "epingle-carte" : ""}`}
+        onClick={carte ? undefined : () => onEpingle(e.type, e.cible)}
+        className={`group absolute cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ciel ${carte ? "epingle-carte transition-opacity duration-300 motion-reduce:transition-none" : ""} ${
+          carte && assombri && choisi !== `${e.type}-${e.cible}` ? "invisible opacity-0" : ""
+        }`}
         style={{ ...position, ...rang(rangs[i]) }}
       >
         <span
@@ -118,7 +124,8 @@ export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse }: Sce
         </span>
         {carte && (
           <span aria-hidden className="epingle-etiquette">
-            {libelleEpingle(e, contenu)}
+            {libelleEpingle(e, contenu).nom}
+            <small>{libelleEpingle(e, contenu).sous}</small>
           </span>
         )}
       </button>
@@ -133,6 +140,12 @@ export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse }: Sce
           actif={actif}
           assombri={assombri}
           glisse={glisse}
+          vol={!glisse}
+          choisi={choisi}
+          onPoint={(cle) => {
+            const e = contenu.epingles.find((x) => `${x.type}-${x.cible}` === cle);
+            if (e) onEpingle(e.type, e.cible);
+          }}
           points={contenu.epingles.map((e) => ({ cle: `${e.type}-${e.cible}`, x: e.x, y: e.y }))}
           decor={contenu.zones.map((z, i) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -146,9 +159,7 @@ export function SceneRegion({ contenu, actif, assombri, onEpingle, glisse }: Sce
             />
           ))}
         >
-          <div className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${decorVisible ? "" : "invisible opacity-0"}`}>
-            {boutons}
-          </div>
+          {boutons}
         </Camera>
       ) : (
         <div

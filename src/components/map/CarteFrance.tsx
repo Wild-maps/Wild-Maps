@@ -7,12 +7,23 @@ import { rang } from "@/components/ui/rang";
 import { regionsCarte, type RegionCarte, type Suggestion } from "@/data/regions";
 import { Annonce, useAnnonce } from "./Annonce";
 import { BarreCarte } from "./BarreCarte";
-import { Cadre } from "./Cadre";
+import { Camera, pieceCamera } from "./Camera";
 import { placerDansCadre } from "./geometrie";
+import type { CarteRegion } from "@/data/types";
 import { effacerEncre } from "@/components/ui/encre";
 
-const boiteCarte = placerDansCadre({ x: -19, y: -5, w: 1941, h: 1092 });
-const tailles = "(max-aspect-ratio: 1920/1000) 196dvh, 102vw";
+const FRANCE = "/figma/map/carte-france.webp";
+const carteFrance: CarteRegion = {
+  src: FRANCE,
+  apercu: `/_next/image?url=${encodeURIComponent(FRANCE)}&w=1920&q=75`,
+  mini: `/_next/image?url=${encodeURIComponent(FRANCE)}&w=384&q=75`,
+  image: { x: -19, y: -5, w: 1941, h: 1092 },
+  region: { x: 0, y: 0, w: 1920, h: 1000 },
+  fond: "#0f2823",
+  ajustement: "couvrir",
+  zoom: { max: 2.2, plancher: 2.4 },
+};
+const toutLeCadre = pieceCamera(carteFrance.region);
 
 const ordre = [
   "hauts-de-france", "normandie", "ile-de-france", "grand-est", "bretagne", "pays-de-la-loire",
@@ -20,14 +31,6 @@ const ordre = [
   "occitanie", "paca", "corse",
 ];
 const regions = [...regionsCarte].sort((a, b) => ordre.indexOf(a.slug) - ordre.indexOf(b.slug));
-
-function ImageCarte({ priority, className = "" }: { priority?: boolean; className?: string }) {
-  return (
-    <div className={`absolute ${className}`} style={boiteCarte}>
-      <Image src="/figma/map/carte-france.webp" alt="" fill priority={priority} sizes={tailles} className="object-fill" />
-    </div>
-  );
-}
 
 const classeTrace = "fill-transparent stroke-transparent stroke-[4] outline-none";
 
@@ -71,14 +74,15 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (plongee.current) return;
-    const el = scene.current;
+    const el = scene.current?.querySelector<HTMLElement>(".camera-arrivee");
     const trace = e.currentTarget.querySelector("path");
     if (!el || !trace || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       router.push(href);
       return;
     }
-    const b = trace.getBBox();
-    el.style.transformOrigin = `${((r.x + b.x + b.width / 2) / 1920) * 100}% ${((r.y + b.y + b.height / 2) / 1000) * 100}%`;
+    const b = trace.getBoundingClientRect();
+    const v = el.getBoundingClientRect();
+    el.style.transformOrigin = `${b.x + b.width / 2 - v.x}px ${b.y + b.height / 2 - v.y}px`;
     const a = el.animate(
       [{ transform: "none", opacity: 1 }, { opacity: 1, offset: 0.4 }, { transform: "scale(2.1)", opacity: 0 }],
       { duration: 520, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" },
@@ -92,9 +96,14 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
       <BarreCarte index={index} retour={{ href: "/", label: "Retour à l’accueil" }} libelleSurvol={active?.libelle} onBientot={annoncer} />
       <main className="relative h-dvh overflow-hidden bg-foret-950">
         <h1 className="sr-only">Carte de France des régions</h1>
-        <Cadre>
-          <div ref={scene} className="absolute inset-0">
-            <ImageCarte priority className={intro ? "carte-fond" : "arrivee"} />
+        <div ref={scene} className={`absolute inset-0 ${intro ? "carte-intro" : ""}`}>
+          <Camera
+            carte={carteFrance}
+            points={[]}
+            actif
+            assombri={false}
+            decor={
+              <div className="camera-piece" style={toutLeCadre}>
             <div aria-hidden className="absolute inset-0 bg-[#151515]/40" />
 
             {regions.map((r, i) => (
@@ -139,7 +148,7 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
               ))}
             </svg>
 
-            <svg viewBox="0 0 1920 1000" className="absolute inset-0 size-full" role="group" aria-label="Régions de France">
+            <svg viewBox="0 0 1920 1000" className="pointer-events-auto absolute inset-0 size-full" role="group" aria-label="Régions de France">
               {regions.map((r) =>
                 actives.includes(r.slug) ? (
                   <a
@@ -181,8 +190,10 @@ export function CarteFrance({ actives, index }: { actives: string[]; index: Sugg
                 ),
               )}
             </svg>
-          </div>
-        </Cadre>
+              </div>
+            }
+          />
+        </div>
         <Annonce annonce={annonce} />
       </main>
     </>

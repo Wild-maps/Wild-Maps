@@ -564,6 +564,10 @@ body {
     animation: fondu 700ms ease 1300ms backwards;
   }
 
+  .carte-intro .camera-monde > img {
+    animation: fondu 700ms ease 1300ms backwards;
+  }
+
   .calque-intro {
     transform-origin: center;
     animation: allume 1500ms var(--ease-sortie) calc(380ms + var(--i, 0) * 60ms) backwards;
@@ -806,6 +810,7 @@ body {
   translate: calc(var(--tx) + var(--x) * var(--z) * 1px - var(--l) / 2) calc(var(--ty) + var(--y) * var(--z) * 1px - var(--sol) * var(--l));
   scale: var(--e, 1);
   will-change: translate;
+  pointer-events: auto;
 }
 
 .epingle-etiquette {
@@ -841,6 +846,12 @@ body {
   z-index: 1;
 }
 
+.epingle-etiquette small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .epingle-etiquette {
     transition: none;
@@ -867,6 +878,12 @@ body {
   height: calc(var(--ph) / var(--rh) * 100%);
   max-width: none;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .camera-monde[data-vol]:not([data-camera]) {
+    scale: 0.82;
+  }
 }
 
 .camera-monde[data-ajustement="couvrir"] {
@@ -907,7 +924,6 @@ body {
 @keyframes camera-arrivee {
   from {
     opacity: 0;
-    scale: 1.06;
   }
 }
 

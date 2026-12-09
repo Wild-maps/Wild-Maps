@@ -21,12 +21,28 @@ type CameraProps = {
   assombri: boolean;
   decor?: ReactNode;
   glisse?: Glisse;
-  children: ReactNode;
+  vol?: boolean;
+  choisi?: string | null;
+  onPoint?: (cle: string) => void;
+  libelleVisite?: string;
+  children?: ReactNode;
 };
 
 export type Glisse = { classe: string; style: CSSProperties; fin: () => void };
 
-export function Camera({ carte, points, actif, assombri, decor, glisse, children }: CameraProps) {
+export function Camera({
+  carte,
+  points,
+  actif,
+  assombri,
+  decor,
+  glisse,
+  vol = true,
+  choisi = null,
+  onPoint,
+  libelleVisite = "Survoler la région",
+  children,
+}: CameraProps) {
   const vue = useRef<HTMLDivElement>(null);
   const monde = useRef<HTMLDivElement>(null);
   const calque = useRef<HTMLDivElement>(null);
@@ -36,6 +52,21 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
   const actifRef = useRef(actif);
   const [source, setSource] = useState(carte.apercu);
   const [visite, setVisite] = useState(false);
+  const [avecVol] = useState(vol);
+  const [aide, setAide] = useState<"tactile" | "souris" | null>(null);
+  const pointsRef = useRef(points);
+  const onPointRef = useRef(onPoint);
+
+  useEffect(() => {
+    pointsRef.current = points;
+    onPointRef.current = onPoint;
+  });
+
+  useEffect(() => {
+    calque.current
+      ?.querySelectorAll<HTMLElement>("[data-cle]")
+      .forEach((el) => el.toggleAttribute("data-parle", el.dataset.cle === choisi));
+  }, [choisi]);
 
   useEffect(() => {
     actifRef.current = actif;
@@ -51,6 +82,31 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
     if (carte.src !== carte.apercu) image.src = carte.src;
     const decodee = carte.src !== carte.apercu ? image.decode().catch(() => undefined) : Promise.resolve();
     let vivant = true;
+    let enHd = false;
+    const passerEnHd = () => {
+      if (enHd || carte.src === carte.apercu) return;
+      enHd = true;
+      decodee.then(() => {
+        if (vivant) setSource(carte.src);
+      });
+    };
+    const premiere = window.setTimeout(() => {
+      if (vivant) setAide(matchMedia("(pointer: coarse)").matches ? "tactile" : "souris");
+    }, 0);
+    const masquerAide = window.setTimeout(() => {
+      if (vivant) setAide(null);
+    }, 6000);
+    const surClic = (e: MouseEvent) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-cle]");
+      const p = b && pointsRef.current.find((x) => x.cle === b.dataset.cle);
+      if (!b || !p || !onPointRef.current) return;
+      e.preventDefault();
+      setAide(null);
+      m.allerA(p.x, p.y, () => {
+        if (vivant) onPointRef.current?.(p.cle);
+      });
+    };
+    couche.addEventListener("click", surClic);
 
     const m = creerMoteur(
       { vue: els.vue, monde: els.monde, calque: els.calque, mini: els.mini, miniCadre: els.miniCadre },
@@ -69,22 +125,25 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
         auFinVisite: () => {
           if (vivant) setVisite(false);
         },
-        auPret: () => {
-          if (carte.src === carte.apercu) return;
-          decodee.then(() => {
-            if (vivant) setSource(carte.src);
-          });
+        auPret: passerEnHd,
+        auGeste: () => {
+          passerEnHd();
+          if (vivant) setAide(null);
         },
+        vol: avecVol,
       },
     );
     moteur.current = m;
 
     return () => {
       vivant = false;
+      clearTimeout(premiere);
+      clearTimeout(masquerAide);
+      couche.removeEventListener("click", surClic);
       m.detruire();
       moteur.current = null;
     };
-  }, [carte]);
+  }, [carte, avecVol]);
 
   function basculerVisite() {
     const m = moteur.current;
@@ -111,13 +170,13 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
       <div
         ref={vue}
         tabIndex={0}
-        aria-label="Carte de la région : glisser pour se déplacer, molette ou pincement pour zoomer, flèches et touches plus et moins au clavier"
+        aria-label="Carte : glisser pour se déplacer, molette ou pincement pour zoomer, flèches et touches plus et moins au clavier"
         className={`absolute inset-0 cursor-grab touch-none select-none overflow-clip outline-none data-[saisie]:cursor-grabbing focus-visible:shadow-[inset_0_0_0_3px_var(--color-ciel)] ${glisse?.classe ?? ""}`}
         style={{ backgroundColor: carte.fond, ...glisse?.style }}
         onAnimationEnd={(e) => e.target === e.currentTarget && glisse?.fin()}
       >
         <div className="camera-arrivee absolute inset-0">
-          <div ref={monde} className="camera-monde" data-ajustement={carte.ajustement} style={cadrage}>
+          <div ref={monde} className="camera-monde" data-ajustement={carte.ajustement} data-vol={avecVol ? "" : undefined} style={cadrage}>
             <Image
               src={source}
               alt=""
@@ -133,8 +192,8 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
             {decor}
           </div>
         </div>
-        <div aria-hidden className={`absolute inset-0 bg-[#151515]/45 transition-opacity duration-300 motion-reduce:transition-none ${assombri ? "" : "opacity-0"}`} />
-        <div ref={calque} className="camera-calque absolute inset-0">
+        <div aria-hidden className={`pointer-events-none absolute inset-0 bg-[#151515]/45 transition-opacity duration-300 motion-reduce:transition-none ${assombri ? "" : "opacity-0"}`} />
+        <div ref={calque} className="camera-calque pointer-events-none absolute inset-0">
           {children}
         </div>
       </div>
@@ -173,14 +232,25 @@ export function Camera({ carte, points, actif, assombri, decor, glisse, children
         >
           Vue d’ensemble
         </button>
-        <button
-          type="button"
-          className={classesPilule("ciel", "h-[clamp(44px,2.6vw,50px)] cursor-pointer px-[clamp(14px,1vw,20px)] text-[clamp(15px,0.94vw,18px)]")}
-          onClick={basculerVisite}
-        >
-          {visite ? "Arrêter le survol" : "Survoler la région"}
-        </button>
+        {points.length > 0 && (
+          <button
+            type="button"
+            className={classesPilule("ciel", "h-[clamp(44px,2.6vw,50px)] cursor-pointer px-[clamp(14px,1vw,20px)] text-[clamp(15px,0.94vw,18px)]")}
+            onClick={basculerVisite}
+          >
+            {visite ? "Arrêter le survol" : libelleVisite}
+          </button>
+        )}
       </nav>
+
+      <p
+        aria-hidden
+        className={`pointer-events-none fixed left-1/2 top-[calc(clamp(60px,4.479vw,86px)+18px)] z-20 m-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-foret-950/80 px-[18px] py-[9px] font-ui text-[15px] text-creme transition-[opacity,translate] duration-500 ease-sortie motion-reduce:transition-none ${
+          aide && actif ? "" : "-translate-y-2.5 opacity-0"
+        }`}
+      >
+        {aide === "tactile" ? "Glisse pour te déplacer · pince pour zoomer" : "Glisse pour te déplacer · molette pour zoomer"}
+      </p>
     </>
   );
 }

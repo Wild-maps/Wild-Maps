@@ -208,6 +208,7 @@ export function RegionVue({ contenus, depart, index }: RegionVueProps) {
           actif={decorVisible && !enGlisse}
           assombri={!decorVisible}
           onEpingle={(type, cible) => setFiche({ type, slug: cible })}
+          choisi={fiche && fiche.type !== "animal" ? `${fiche.type}-${fiche.slug}` : null}
           glisse={sens ? { classe: "scene-entrante", style: { "--sens": sens } as CSSProperties, fin: () => setSens(0) } : undefined}
         />
         {n > 1 && (
