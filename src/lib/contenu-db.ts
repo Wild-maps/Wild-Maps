@@ -1,4 +1,5 @@
 import type { Animal, Association, Epingle, FicheAnimal, Habitat, ImageCadree, RegionContenu, ZoneTracee } from "@/data/types";
+import { IMAGES_CONVERTIES } from "./images-converties";
 
 // Lignes telles que Supabase les renvoie (voir REGION_SELECT). Les colonnes lisibles (nom, famille, statut UICN…)
 // servent à la base ; la mise en page des fiches vit dans `details`.
@@ -33,8 +34,21 @@ export const REGION_SELECT =
 
 const parSlug = <T extends { slug: string }>(a: T, b: T) => a.slug.localeCompare(b.slug);
 
+// Remplace, partout dans les données, un ancien chemin .png/.jpg converti en .webp par son nouveau chemin.
+function cheminsAJour<T>(valeur: T): T {
+  if (typeof valeur === "string") {
+    return (IMAGES_CONVERTIES.has(valeur) ? valeur.replace(/\.(png|jpe?g)$/i, ".webp") : valeur) as T;
+  }
+  if (Array.isArray(valeur)) return valeur.map(cheminsAJour) as T;
+  if (valeur && typeof valeur === "object") {
+    return Object.fromEntries(Object.entries(valeur).map(([cle, v]) => [cle, cheminsAJour(v)])) as T;
+  }
+  return valeur;
+}
+
 // Reconstruit un RegionContenu (le format attendu par les composants) à partir des lignes de la base.
-export function versContenu(ligne: LigneRegion): RegionContenu | null {
+export function versContenu(brute: LigneRegion): RegionContenu | null {
+  const ligne = cheminsAJour(brute);
   const paysage = ligne.details?.paysage;
   if (!paysage) return null;
 
