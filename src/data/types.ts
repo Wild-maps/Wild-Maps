@@ -76,10 +76,12 @@ export type CarteRegion = {
   src: string;
   apercu: string;
   mini: string;
-  largeur: number;
-  hauteur: number;
+  image: Boite;
   region: Boite;
   fond: string;
+  ajustement: "contenir" | "couvrir";
+  zoom: { max: number; plancher: number };
+  voile?: boolean;
 };
 
 export type RegionContenu = {

@@ -6,6 +6,9 @@ import { classesPilule } from "@/components/ui/PillButton";
 import type { CarteRegion } from "@/data/types";
 import { creerMoteur, type MoteurCamera, type PointCamera } from "./moteurCamera";
 
+export const pieceCamera = (b: { x: number; y: number; w: number; h: number }) =>
+  ({ "--px": b.x, "--py": b.y, "--pw": b.w, "--ph": b.h }) as CSSProperties;
+
 const LARGEUR_MINI = 200;
 
 const rond =
@@ -15,10 +18,15 @@ type CameraProps = {
   carte: CarteRegion;
   points: PointCamera[];
   actif: boolean;
+  assombri: boolean;
+  decor?: ReactNode;
+  glisse?: Glisse;
   children: ReactNode;
 };
 
-export function Camera({ carte, points, actif, children }: CameraProps) {
+export type Glisse = { classe: string; style: CSSProperties; fin: () => void };
+
+export function Camera({ carte, points, actif, assombri, decor, glisse, children }: CameraProps) {
   const vue = useRef<HTMLDivElement>(null);
   const monde = useRef<HTMLDivElement>(null);
   const calque = useRef<HTMLDivElement>(null);
@@ -40,14 +48,16 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
     const couche = els.calque;
     const reduit = matchMedia("(prefers-reduced-motion: reduce)");
     const image = new window.Image();
-    image.src = carte.src;
-    const decodee = image.decode().catch(() => undefined);
+    if (carte.src !== carte.apercu) image.src = carte.src;
+    const decodee = carte.src !== carte.apercu ? image.decode().catch(() => undefined) : Promise.resolve();
     let vivant = true;
 
     const m = creerMoteur(
       { vue: els.vue, monde: els.monde, calque: els.calque, mini: els.mini, miniCadre: els.miniCadre },
       {
         region: carte.region,
+        ajustement: carte.ajustement,
+        zoom: carte.zoom,
         marges: () => {
           const w = window.innerWidth;
           return { haut: Math.min(86, Math.max(60, w * 0.04479)) + 12, bas: w < 720 ? 96 : 104 };
@@ -60,6 +70,7 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
           if (vivant) setVisite(false);
         },
         auPret: () => {
+          if (carte.src === carte.apercu) return;
           decodee.then(() => {
             if (vivant) setSource(carte.src);
           });
@@ -92,9 +103,8 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
     "--ry": carte.region.y,
     "--rw": carte.region.w,
     "--rh": carte.region.h,
-    "--lw": carte.largeur,
-    "--lh": carte.hauteur,
   } as CSSProperties;
+  const piece = pieceCamera;
 
   return (
     <>
@@ -102,15 +112,28 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
         ref={vue}
         tabIndex={0}
         aria-label="Carte de la région : glisser pour se déplacer, molette ou pincement pour zoomer, flèches et touches plus et moins au clavier"
-        className="absolute inset-0 cursor-grab touch-none select-none overflow-clip outline-none data-[saisie]:cursor-grabbing focus-visible:shadow-[inset_0_0_0_3px_var(--color-ciel)]"
-        style={{ backgroundColor: carte.fond }}
+        className={`absolute inset-0 cursor-grab touch-none select-none overflow-clip outline-none data-[saisie]:cursor-grabbing focus-visible:shadow-[inset_0_0_0_3px_var(--color-ciel)] ${glisse?.classe ?? ""}`}
+        style={{ backgroundColor: carte.fond, ...glisse?.style }}
+        onAnimationEnd={(e) => e.target === e.currentTarget && glisse?.fin()}
       >
         <div className="camera-arrivee absolute inset-0">
-          <div ref={monde} className="camera-monde" style={cadrage}>
-            <Image src={source} alt="" width={carte.largeur} height={carte.hauteur} unoptimized priority draggable={false} />
+          <div ref={monde} className="camera-monde" data-ajustement={carte.ajustement} style={cadrage}>
+            <Image
+              src={source}
+              alt=""
+              width={carte.image.w}
+              height={carte.image.h}
+              unoptimized
+              priority
+              draggable={false}
+              className="camera-piece"
+              style={piece(carte.image)}
+            />
+            {carte.voile && <div aria-hidden className="camera-piece bg-[#151515]/45" style={piece(carte.image)} />}
+            {decor}
           </div>
         </div>
-        <div aria-hidden className={`absolute inset-0 bg-[#151515]/45 transition-opacity duration-300 motion-reduce:transition-none ${actif ? "opacity-0" : ""}`} />
+        <div aria-hidden className={`absolute inset-0 bg-[#151515]/45 transition-opacity duration-300 motion-reduce:transition-none ${assombri ? "" : "opacity-0"}`} />
         <div ref={calque} className="camera-calque absolute inset-0">
           {children}
         </div>
@@ -126,8 +149,8 @@ export function Camera({ carte, points, actif, children }: CameraProps) {
           height: carte.region.h * m + 7,
           backgroundColor: carte.fond,
           backgroundImage: `url(${carte.mini})`,
-          backgroundSize: `${carte.largeur * m}px ${carte.hauteur * m}px`,
-          backgroundPosition: `${-carte.region.x * m}px ${-carte.region.y * m}px`,
+          backgroundSize: `${carte.image.w * m}px ${carte.image.h * m}px`,
+          backgroundPosition: `${(carte.image.x - carte.region.x) * m}px ${(carte.image.y - carte.region.y) * m}px`,
         }}
       >
         <div ref={miniCadre} className="pointer-events-none absolute left-0 top-0 rounded-[3px] border-2 border-ciel bg-ciel/20" />

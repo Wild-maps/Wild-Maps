@@ -859,13 +859,19 @@ body {
   will-change: transform;
 }
 
-.camera-monde > img {
+.camera-piece {
   position: absolute;
-  left: calc(var(--rx) / var(--rw) * -100%);
-  top: calc(var(--ry) / var(--rh) * -100%);
-  width: calc(var(--lw) / var(--rw) * 100%);
-  height: auto;
+  left: calc((var(--px) - var(--rx)) / var(--rw) * 100%);
+  top: calc((var(--py) - var(--ry)) / var(--rh) * 100%);
+  width: calc(var(--pw) / var(--rw) * 100%);
+  height: calc(var(--ph) / var(--rh) * 100%);
   max-width: none;
+  pointer-events: none;
+}
+
+.camera-monde[data-ajustement="couvrir"] {
+  top: 50%;
+  width: max(100vw, 100dvh * var(--rw) / var(--rh));
 }
 
 .camera-monde[data-camera] {
@@ -877,11 +883,11 @@ body {
   transform-origin: 0 0;
 }
 
-.camera-monde[data-camera] > img {
-  position: static;
-  display: block;
-  width: calc(var(--lw) * 1px);
-  height: calc(var(--lh) * 1px);
+.camera-monde[data-camera] .camera-piece {
+  left: calc(var(--px) * 1px);
+  top: calc(var(--py) * 1px);
+  width: calc(var(--pw) * 1px);
+  height: calc(var(--ph) * 1px);
 }
 
 .camera-calque:not([data-camera]) {
@@ -901,7 +907,7 @@ body {
 @keyframes camera-arrivee {
   from {
     opacity: 0;
-    scale: var(--depuis, 1.06);
+    scale: 1.06;
   }
 }
 
@@ -927,15 +933,32 @@ body {
   }
 }
 
-@keyframes region-glisse {
+@keyframes scene-entre {
   from {
-    opacity: 0;
-    translate: var(--glisse, 0) 0;
+    translate: calc(var(--sens) * 100%) 0;
   }
 }
 
+@keyframes scene-sort {
+  to {
+    translate: calc(var(--sens) * -100%) 0;
+  }
+}
+
+.scene-sortante {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .region-glisse {
-    animation: region-glisse 420ms var(--ease-sortie) backwards;
+  .scene-entrante {
+    animation: scene-entre 640ms var(--ease-deplace) both;
+  }
+
+  .scene-sortante {
+    animation: scene-sort 640ms var(--ease-deplace) forwards;
+  }
+
+  .scene-entrante .camera-arrivee {
+    animation: none;
   }
 }

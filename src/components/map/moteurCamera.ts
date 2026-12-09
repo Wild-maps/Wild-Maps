@@ -12,6 +12,8 @@ type Elements = {
 
 type Options = {
   region: Boite;
+  ajustement: "contenir" | "couvrir";
+  zoom: { max: number; plancher: number };
   marges: () => { haut: number; bas: number };
   reduit: () => boolean;
   actif: () => boolean;
@@ -58,6 +60,7 @@ function interpolerZoom(p0: [number, number, number], p1: [number, number, numbe
 
 export function creerMoteur(el: Elements, o: Options) {
   const R = o.region;
+  const couvrir = o.ajustement === "couvrir";
   let vw = 0;
   let vh = 0;
   let zFit = 1;
@@ -80,11 +83,12 @@ export function creerMoteur(el: Elements, o: Options) {
     vw = el.vue.clientWidth;
     vh = el.vue.clientHeight;
     const { haut, bas } = o.marges();
-    zFit = Math.min(vw / R.w, Math.max(120, vh - haut - bas) / R.h) * 0.94;
-    zMax = Math.max(zFit * 3, Math.min(1.25, zFit * 5));
+    zFit = couvrir ? Math.max(vw / R.w, vh / R.h) : Math.min(vw / R.w, Math.max(120, vh - haut - bas) / R.h) * 0.94;
+    zMax = Math.max(zFit * o.zoom.plancher, Math.min(o.zoom.max, zFit * 5));
   }
 
   function ensembleVue() {
+    if (couvrir) return { x: R.x + R.w / 2, y: R.y + R.h / 2, z: zFit };
     const { haut, bas } = o.marges();
     return { x: R.x + R.w / 2, y: R.y + R.h / 2 - (haut - bas) / 2 / zFit, z: zFit };
   }
@@ -92,10 +96,11 @@ export function creerMoteur(el: Elements, o: Options) {
   function limites(zz: number) {
     const dx = vw / (2 * zz);
     const dy = vh / (2 * zz);
-    let x0 = R.x + dx * 0.55;
-    let x1 = R.x + R.w - dx * 0.55;
-    let y0 = R.y + dy * 0.55;
-    let y1 = R.y + R.h - dy * 0.55;
+    const k = couvrir ? 1 : 0.55;
+    let x0 = R.x + dx * k;
+    let x1 = R.x + R.w - dx * k;
+    let y0 = R.y + dy * k;
+    let y1 = R.y + R.h - dy * k;
     const e = ensembleVue();
     if (x0 > x1) x0 = x1 = e.x;
     if (y0 > y1) y0 = y1 = e.y;
@@ -438,7 +443,7 @@ export function creerMoteur(el: Elements, o: Options) {
   el.monde.dataset.camera = "";
   el.calque.dataset.camera = "";
   dessiner();
-  if (vh > vw * 1.2) voler(depart.x, depart.y, Math.min(zMax, zFit * 1.9), o.auPret);
+  if (!couvrir && vh > vw * 1.2) voler(depart.x, depart.y, Math.min(zMax, zFit * 1.9), o.auPret);
   else o.auPret();
 
   return {
